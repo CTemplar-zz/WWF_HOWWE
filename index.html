@@ -54,6 +54,7 @@
 <script src="assets/capas/geo_m4_intersection.js"></script>
 <script src="assets/capas/geo_ap_metrics_m2.js"></script>
 <script src="assets/capas/geo_deforestation_m3.js"></script>
+<script src="assets/capas/charagua_zoning_config.js"></script>
 <script src="assets/capas/geo_burns_m3.js"></script>
 <script src="assets/capas/geo_landcover_m1.js"></script>
 <!-- geo_sea.js removido: migrado a PMTiles en assets/tiles/sea.pmtiles -->
@@ -1504,6 +1505,7 @@ const MODULES = {
       {id:'tcos',name:'TCOs',color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'comunidades_charagua',name:'Comunidades',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Comunidades_Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/comunidades_charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
+      ...CHARAGUA_ZONING_LAYERS,
       {id:'uso_suelo_charagua',name:'Uso del suelo',group:'Cobertura y uso del suelo',color:'#1f8d49',opacity:100,on:false,rasterPmtiles:'assets/tiles/uso_suelo_charagua.pmtiles',maxDataZoom:12,bounds:[-63.48915380438321,-20.491968878622888,-58.80900093660016,-17.973784394174555],downloadUrl:'assets/downloads/uso_suelo_charagua.tif',downloadLabel:'Descargar TIFF'},
       {id:'sitios_valor_sagrado',name:'Sitios de valor sagrado',group:'Sitios de valor cultural',color:'#55ff00',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_valor_sagrado.geojson',downloadUrl:'assets/downloads/sitios_valor_sagrado.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'sitios_serranias',name:'Sitios de valor en serranías',group:'Sitios de valor cultural',color:'#cdaa66',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_serranias.geojson',downloadUrl:'assets/downloads/sitios_serranias.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -3489,7 +3491,15 @@ function createPMTilesLayer(layerDef){
   const id = layerDef.id;
   let paintRules;
   let labelRules = [];
-  if(id === 'm9_aop_sernap'){
+  if(layerDef.charaguaZoning){
+    paintRules=[{
+      dataLayer:layerDef.pmlayer||id,
+      symbolizer:new protomapsL.PolygonSymbolizer({
+        fill:(z,f)=>f.props.COLOR||layerDef.color,
+        opacity:1,stroke:'#4a4a3f',width:z=>z<8?.4:.8
+      })
+    }];
+  } else if(id === 'm9_aop_sernap'){
     paintRules=[{
       dataLayer:layerDef.pmlayer||id,
       filter:(z,f)=>m9FeatureMatchesSelection(f.props,id),
@@ -3966,6 +3976,9 @@ function createPMTilesLayer(layerDef){
           <tr><td>Orden</td><td>${order}</td></tr>
           <tr><td>Tipo</td><td>${endo}</td></tr>
         </table></div>`;
+      }
+      if(layerDef.charaguaZoning){
+        html=`<div class="feature-popup"><h5>${escapeHTML(props.AP||layerDef.name)}</h5><table><tr><td>Zonificación</td><td>${escapeHTML(props.ZONA||'')}</td></tr></table></div>`;
       }
       L.popup({maxWidth: 280})
         .setLatLng(e.latlng)
@@ -5092,6 +5105,7 @@ function fishRecordLegendItems(layerDef){
 }
 
 function layerLegendSpec(layerDef){
+  if(layerDef.charaguaZoning) return {title:layerDef.name,items:layerDef.zoningLegend};
   if(layerDef.wms){
     return {
       key:layerDef.id,
