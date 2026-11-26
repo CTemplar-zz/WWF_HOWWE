@@ -55,6 +55,8 @@
 <script src="assets/capas/geo_ap_metrics_m2.js"></script>
 <script src="assets/capas/geo_deforestation_m3.js"></script>
 <script src="assets/capas/charagua_zoning_config.js"></script>
+<script src="assets/capas/m7_deforestacion_data.js"></script>
+<link rel="stylesheet" href="assets/capas/m7_deforestacion.css">
 <script src="assets/capas/geo_burns_m3.js"></script>
 <script src="assets/capas/geo_landcover_m1.js"></script>
 <!-- geo_sea.js removido: migrado a PMTiles en assets/tiles/sea.pmtiles -->
@@ -1292,6 +1294,15 @@ function fishDistributionWithRecords(layer){
     layer
   ];
 }
+const m7DeforestationId='m7_deforestacion_charagua';
+const m7DeforestationFilter={scope:'union',protection:'all',year:''};
+const m7DeforestationColors=['#fff4a3','#fede72','#fdb749','#fa8c33','#ee6427','#dc4126','#c5272e','#a6193a','#801340','#570f45'];
+const m7ProtectionLabels={estricta:'Protección estricta',no_estricta:'Sin protección estricta',solape:'Solape de clases',sin_zonificar:'Sin zonificación'};
+function matchesM7Deforestation(props){
+  const {scope,protection,year}=m7DeforestationFilter;
+  return props.AMBITO===scope && (protection==='all'||props.CLASE===protection) && (!year||Number(props.ANIO)===Number(year));
+}
+
 const MODULES = {
   '1': { title:'Marco espacial base', sub:'Polígonos oficiales SERNAP · límite nacional', color:'#6e8a55',
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7z"/><path d="m4 7 8 5 8-5M12 12v10"/></svg>',
@@ -1501,6 +1512,7 @@ const MODULES = {
   '7': { title:'AIOC Charagua Iyambae', sub:'Zonas territoriales, áreas protegidas y límites departamentales', color:'#8a6f3e',
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 6.5 9 4l6 2.5 6-2.5v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
     layers:[
+      {id:m7DeforestationId,name:'Deforestación 2016–2025',group:'Deforestación',color:'#dc4126',opacity:100,on:true,pmtiles:'assets/tiles/m7_deforestacion_charagua.pmtiles',maxDataZoom:12,bounds:[-63.479719,-20.4629915,-57.6985212,-17.8999771],swatch:'linear-gradient(90deg,#fff4a3,#fa8c33,#c5272e,#570f45)',downloadUrl:'assets/downloads/Deforestacion_Charagua_2016_2025_capas.zip',downloadLabel:'Descargar capas en shapefile'},
       {id:'aioc_charagua_zonas',name:'Zonas AIOC Charagua Iyambae',color:'#45ddb0',opacity:100,on:true,downloadUrl:'assets/downloads/aioc_charagua_zonas.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'tcos',name:'TCOs',color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1621,6 +1633,14 @@ Object.values(MODULES).forEach(mod => {
   });
 });
 const LAYER_METADATA = {
+  [m7DeforestationId]: {
+    title:'Deforestación de Charagua 2016–2025',
+    body:[
+      'El ámbito inicial reúne el municipio de Charagua y las áreas protegidas de la unión territorial.',
+      'El panel permite consultar el municipio o una AP, el año y la clase de protección. Las zonas núcleo se incluyen en protección estricta. Los solapes y sectores sin zonificación se muestran por separado.',
+      'El ZIP contiene una capa con un polígono multiparte por año y una capa de intersecciones por ámbito y clase. Los ámbitos se superponen entre sí y se consultan individualmente.'
+    ]
+  },
   departamentos: {
     title: 'Límites departamentales',
     body: [
@@ -3491,7 +3511,12 @@ function createPMTilesLayer(layerDef){
   const id = layerDef.id;
   let paintRules;
   let labelRules = [];
-  if(layerDef.charaguaZoning){
+  if(id===m7DeforestationId){
+    paintRules=[{dataLayer:id,filter:(z,f)=>matchesM7Deforestation(f.props),symbolizer:new protomapsL.PolygonSymbolizer({
+      fill:(z,f)=>m7DeforestationColors[Number(f.props.ANIO)-2016]||layerDef.color,
+      opacity:1,stroke:'#542528',width:0.35
+    })}];
+  } else if(layerDef.charaguaZoning){
     paintRules=[{
       dataLayer:layerDef.pmlayer||id,
       symbolizer:new protomapsL.PolygonSymbolizer({
@@ -3833,7 +3858,11 @@ function createPMTilesLayer(layerDef){
         } catch(_) {}
       });
       if (!found.length) return;
-      const r = found[0];
+      const r = id===m7DeforestationId ? found.find(result=>{
+        const feature=result.feature||result;
+        return matchesM7Deforestation(feature.properties||feature.props||{});
+      }) : found[0];
+      if(!r) return;
       const f = r.feature || r;
       const props = (f && (f.properties || f.props)) || {};
       if(id.startsWith('m9_') && !m9FeatureMatchesSelection(props,id)) return;
@@ -3977,7 +4006,9 @@ function createPMTilesLayer(layerDef){
           <tr><td>Tipo</td><td>${endo}</td></tr>
         </table></div>`;
       }
-      if(layerDef.charaguaZoning){
+      if(id===m7DeforestationId){
+        html=`<div class="feature-popup"><h5>Deforestación ${Number(props.ANIO)}</h5><table><tr><td>Ámbito</td><td>${escapeHTML(props.NOMBRE||'')}</td></tr><tr><td>Zonificación</td><td>${escapeHTML(m7ProtectionLabels[props.CLASE]||'')}</td></tr></table></div>`;
+      } else if(layerDef.charaguaZoning){
         html=`<div class="feature-popup"><h5>${escapeHTML(props.AP||layerDef.name)}</h5><table><tr><td>Zonificación</td><td>${escapeHTML(props.ZONA||'')}</td></tr></table></div>`;
       }
       L.popup({maxWidth: 280})
@@ -4917,6 +4948,8 @@ function renderM4Stats(){
 
 function renderRightPanelKPIs(modId){
   _saveDefaultKPIs();
+  window.renderM7DeforestationPanel?.(modId);
+  if(modId==='7' && window.renderM7DeforestationPanel) return;
   const grid=document.querySelector('.kpi-grid'); if(!grid) return;
   if(modId==='2'){
     renderM2Stats();
@@ -5105,6 +5138,7 @@ function fishRecordLegendItems(layerDef){
 }
 
 function layerLegendSpec(layerDef){
+  if(layerDef.id===m7DeforestationId) return {title:layerDef.name,items:m7DeforestationColors.flatMap((c,i)=>!m7DeforestationFilter.year||Number(m7DeforestationFilter.year)===2016+i?[{c,l:String(2016+i),v:''}]:[])};
   if(layerDef.charaguaZoning) return {title:layerDef.name,items:layerDef.zoningLegend};
   if(layerDef.wms){
     return {
@@ -5497,5 +5531,6 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/m8_ine_panel.js?v=20260925-cuencas-ap"></script>
 <script src="assets/capas/m9/m9_aop_data.js?v=20260904c"></script>
 <script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
+<script src="assets/capas/m7_deforestacion_panel.js"></script>
 </body>
 </html>

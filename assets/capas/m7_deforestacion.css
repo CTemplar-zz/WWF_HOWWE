@@ -1,0 +1,20 @@
+.m7-defo-active > .kpi-grid,
+.m7-defo-active > .donut-card,
+.m7-defo-active > #breakdownCard,
+.m7-defo-active > .sp-card { display: none; }
+
+.m7-defo-filters { display: grid; gap: 8px; }
+.m7-defo-filters label { display: grid; gap: 3px; color: var(--text-dim); font-size: 11px; }
+.m7-defo-filters select {
+  width: 100%; padding: 6px; border: 1px solid var(--border);
+  border-radius: 5px; background: var(--bg-panel); color: var(--text); font: inherit;
+}
+.m7-defo-total { display: grid; gap: 3px; margin: 12px 0; padding: 9px 0; border-block: 1px solid var(--border); }
+.m7-defo-total strong { font-size: 19px; }
+.m7-defo-total span, .m7-defo-table caption { font-size: 10px; color: var(--text-dim); }
+.m7-defo-table caption { text-align: left; }
+.m7-defo-table th[scope="row"] { text-align: left; }
+.m7-defo-table td { text-align: right; font-variant-numeric: tabular-nums; }
+.m7-defo-swatch { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border: 1px solid #542528; border-radius: 2px; }
+.m7-defo-downloads { display: grid; gap: 6px; margin-top: 10px; font-size: 11px; }
+.m7-defo-downloads a { color: var(--accent); }
