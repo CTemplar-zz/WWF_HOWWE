@@ -56,6 +56,8 @@
 <script src="assets/capas/geo_deforestation_m3.js"></script>
 <script src="assets/capas/charagua_zoning_config.js"></script>
 <script src="assets/capas/m7_deforestacion_data.js"></script>
+<script src="assets/capas/m7_quemas_data.js"></script>
+<script src="assets/capas/m7_quemas_layer.js"></script>
 <link rel="stylesheet" href="assets/capas/m7_deforestacion.css">
 <script src="assets/capas/geo_burns_m3.js"></script>
 <script src="assets/capas/geo_landcover_m1.js"></script>
@@ -1512,8 +1514,10 @@ const MODULES = {
   '7': { title:'AIOC Charagua Iyambae', sub:'Zonas territoriales, áreas protegidas y límites departamentales', color:'#8a6f3e',
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 6.5 9 4l6 2.5 6-2.5v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
     layers:[
+      {id:'m7_limites_aps',name:'Límites de áreas protegidas',color:'#1e664e',opacity:100,on:true,geojsonUrl:'assets/capas/m7_limites_aps.geojson',bounds:[-63.5,-20.55,-57.6,-17.8],downloadUrl:'assets/capas/m7_limites_aps.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:m7DeforestationId,name:'Deforestación 2016–2025',group:'Deforestación',color:'#dc4126',opacity:100,on:true,pmtiles:'assets/tiles/m7_deforestacion_charagua.pmtiles',maxDataZoom:12,bounds:[-63.479719,-20.4629915,-57.6985212,-17.8999771],swatch:'linear-gradient(90deg,#fff4a3,#fa8c33,#c5272e,#570f45)',downloadUrl:'assets/downloads/Deforestacion_Charagua_2016_2025_capas.zip',downloadLabel:'Descargar capas en shapefile'},
-      {id:'aioc_charagua_zonas',name:'Zonas AIOC Charagua Iyambae',color:'#45ddb0',opacity:100,on:true,downloadUrl:'assets/downloads/aioc_charagua_zonas.zip',downloadLabel:'Descargar shapefile ZIP'},
+      {id:m7BurnsId,name:'Quemas 2015–2025',group:'Quemas',color:'#8d1f46',opacity:100,on:false,bounds:window.M7_BURNS?.bounds,swatch:'linear-gradient(90deg,#8d1f46 0 33%,#f27c24 33% 66%,#737280 66%)',downloadUrl:'assets/downloads/Quemas_Charagua_2015_2025_SIG.zip',downloadLabel:'Descargar capas de quemas'},
+      {id:'aioc_charagua_zonas',name:'Zonas AIOC Charagua Iyambae',color:'#45ddb0',opacity:100,on:false,downloadUrl:'assets/downloads/aioc_charagua_zonas.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'tcos',name:'TCOs',color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'comunidades_charagua',name:'Comunidades',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Comunidades_Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/comunidades_charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1544,7 +1548,7 @@ const MODULES = {
       {id:'presion_pesca',name:'Pesca',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_pesca.geojson',downloadUrl:'assets/downloads/presion_pesca.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_quemas_incendios',name:'Quemas e incendios (2019-2024)',group:'Presiones Antropicas',color:'#d6452c',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_quemas_incendios.pmtiles',maxDataZoom:12,downloadUrl:'assets/downloads/presion_quemas_incendios.tif',downloadLabel:'Descargar TIFF'},
       {id:'presion_deforestacion',name:'Deforestación',group:'Presiones Antropicas',color:'#6f8b2d',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_deforestacion.pmtiles',maxDataZoom:12},
-      {id:'apn',name:'Áreas Protegidas',color:'#2c8a4d',opacity:100,on:true},
+      {id:'apn',name:'Áreas Protegidas',color:'#2c8a4d',opacity:100,on:false},
       {id:'departamentos',name:'Departamentos de Bolivia',color:'#000000',opacity:100,on:true},
     ],
     legend:{title:'Zonas AIOC Charagua Iyambae',ind:'M7',items:[
@@ -1633,6 +1637,18 @@ Object.values(MODULES).forEach(mod => {
   });
 });
 const LAYER_METADATA = {
+  [m7BurnsId]: {
+    title:'Quemas por cobertura 2015–2025',
+    body:[
+      'MapBiomas Fuego Bolivia, Colección 1, cruzado con la cobertura del mismo año de MapBiomas Bolivia, Colección 4.',
+      'El mapa muestra las quemas observadas y permite filtrar por municipio, área protegida y cobertura. El panel incluye las superficies del Excel de referencia.',
+      'El ZIP contiene una capa con un registro por año, los polígonos de intersección con atributos para filtrar por área y cobertura, y el TIFF anual de cruces.'
+    ]
+  },
+  m7_limites_aps: {
+    title:'Límites de áreas protegidas de Charagua',
+    body:['Perímetros de las seis áreas protegidas de Charagua extraídos de la capa Areas_Protegidas del mapa activo de ArcGIS Pro.']
+  },
   [m7DeforestationId]: {
     title:'Deforestación de Charagua 2016–2025',
     body:[
@@ -2635,6 +2651,14 @@ function createGeoJSONLayer(id, layerDef){
   let data=geoData[id];
   if(layerDef.recordLayer && geoData['registros_peces_m2']) data=geoData['registros_peces_m2'];
   if(!data) return L.layerGroup();
+  if(id==='m7_limites_aps'){
+    if(!map.getPane('m7-ap-outlines')) map.createPane('m7-ap-outlines').style.zIndex=440;
+    return L.geoJSON(data,{
+      pane:'m7-ap-outlines',
+      style:{color:layerDef.color,weight:2.2,fill:false,fillOpacity:0},
+      onEachFeature:(feature,layer)=>layer.bindTooltip(escapeHTML(feature.properties.nombre_ap),{sticky:true})
+    });
+  }
   if(['m9_limites_aps','m9_aop_sernap','m9_lineas_at','m9_plantas','m9_represas'].includes(id)){
     if(id==='m9_limites_aps') registerM9ProtectedAreas(data);
     const visible=feature=>m9FeatureMatchesSelection(feature.properties||{},id);
@@ -4144,6 +4168,7 @@ function createLazyGeoJSONLayer(id, layerDef){
 
 function buildModuleLayer(id,mod){
   const layerDef=mod.layers.find(l=>l.id===id)||{color:'#888'};
+  if(id===m7BurnsId) return createM7BurnLayer(layerDef);
   if(layerDef.wms) return createWMSLayer(layerDef);
   if(layerDef.rasterPmtiles) return createRasterPMTilesLayer(layerDef);
   // PMTiles (vector tiles)
@@ -4295,6 +4320,7 @@ function applyLayerOpacity(layerId, leafletLayer, pct){
   const outlineOnly = (
     layerId==='limite' ||
     layerId==='apn_lim' ||
+    layerId==='m7_limites_aps' ||
     layerId==='departamentos' ||
     layerId==='cuencas' ||
     layerId==='cuencas_n8' ||
@@ -5138,6 +5164,7 @@ function fishRecordLegendItems(layerDef){
 }
 
 function layerLegendSpec(layerDef){
+  if(layerDef.id===m7BurnsId) return m7BurnLegend();
   if(layerDef.id===m7DeforestationId) return {title:layerDef.name,items:m7DeforestationColors.flatMap((c,i)=>!m7DeforestationFilter.year||Number(m7DeforestationFilter.year)===2016+i?[{c,l:String(2016+i),v:''}]:[])};
   if(layerDef.charaguaZoning) return {title:layerDef.name,items:layerDef.zoningLegend};
   if(layerDef.wms){
@@ -5243,6 +5270,9 @@ function toggleLayer(layerId,rowEl){
     if(legend) legend.classList.remove('collapsed');
   }
   if(currentModule==='2'){ renderM2Stats(); renderM2Donut(); }
+  if(currentModule==='7'&&!isOn&&(layerId===m7BurnsId||layerId===m7DeforestationId)){
+    window.selectM7Impact?.(layerId===m7BurnsId?'burn':'defo');
+  }
   if(currentModule==='9' && typeof window.renderM9DataPanel==='function') window.renderM9DataPanel();
 }
 function updateStatusLayers(){
@@ -5532,5 +5562,6 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/m9/m9_aop_data.js?v=20260904c"></script>
 <script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
 <script src="assets/capas/m7_deforestacion_panel.js"></script>
+<script src="assets/capas/m7_quemas_panel.js"></script>
 </body>
 </html>
