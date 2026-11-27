@@ -58,7 +58,7 @@
 <script src="assets/capas/m7_deforestacion_data.js"></script>
 <script src="assets/capas/m7_quemas_data.js"></script>
 <script src="assets/capas/m7_quemas_layer.js"></script>
-<link rel="stylesheet" href="assets/capas/m7_deforestacion.css">
+<link rel="stylesheet" href="assets/capas/m7_deforestacion.css?v=year-selector">
 <script src="assets/capas/geo_burns_m3.js"></script>
 <script src="assets/capas/geo_landcover_m1.js"></script>
 <!-- geo_sea.js removido: migrado a PMTiles en assets/tiles/sea.pmtiles -->
@@ -1303,6 +1303,25 @@ const m7ProtectionLabels={estricta:'Protección estricta',no_estricta:'Sin prote
 function matchesM7Deforestation(props){
   const {scope,protection,year}=m7DeforestationFilter;
   return props.AMBITO===scope && (protection==='all'||props.CLASE===protection) && (!year||Number(props.ANIO)===Number(year));
+}
+
+function m7YearControl(id){
+  if(id===m7DeforestationId && window.M7_DEFORESTATION){
+    return {filter:m7DeforestationFilter,years:window.M7_DEFORESTATION.years,all:true};
+  }
+  if(id===m7BurnsId && window.M7_BURNS){
+    return {filter:m7BurnFilter,years:window.M7_BURNS.years,all:false};
+  }
+  return null;
+}
+
+function refreshM7LayerFilter(id){
+  const layer=moduleLayers['7:'+id];
+  if(layer?.rerenderTiles) layer.rerenderTiles();
+  else layer?.redraw?.();
+  const select=document.querySelector(`#layerList [data-lid="${id}"] .m7-layer-year-select`);
+  if(select) select.value=m7YearControl(id).filter.year;
+  renderMapLegend('7');
 }
 
 const MODULES = {
@@ -3858,8 +3877,12 @@ function createPMTilesLayer(layerDef){
       })
     }];
   }
+  if(id===m7DeforestationId&&!map.getPane('m7-defo-grid')){
+    map.createPane('m7-defo-grid').style.zIndex=410;
+  }
   const layer = protomapsL.leafletLayer({
     url: layerDef.pmtiles,
+    ...(id===m7DeforestationId?{pane:'m7-defo-grid'}:{}),
     paintRules,
     labelRules,
     interactive: true,
@@ -4531,6 +4554,7 @@ function renderLayerList(modId, mod){
         <a class="download-layer-btn" href="${downloadUrl}" download title="${downloadTitle}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M5 20h14"/></svg>
         </a>` : '';
+    const yearControl=modId==='7'?m7YearControl(l.id):null;
     row.innerHTML=`
       <div class="layer-main">
         <span class="grip" title="Arrastra para reordenar">
@@ -4555,7 +4579,24 @@ function renderLayerList(modId, mod){
         <input type="range" min="0" max="100" step="1" value="${transparency}" aria-label="Transparencia">
         <span class="opacity mono" style="min-width:32px;text-align:right">${transparency}%</span>
       </div>
+      ${yearControl?`<label class="m7-layer-year">Año del mapa
+        <select class="m7-layer-year-select" aria-label="Año del mapa de ${escapeHTML(l.name)}">
+          ${yearControl.all?'<option value="">Todos los años</option>':''}
+          ${[...yearControl.years].reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}
+        </select>
+      </label>`:''}
     `;
+
+    if(yearControl){
+      const yearSelect=row.querySelector('.m7-layer-year-select');
+      yearSelect.value=yearControl.filter.year;
+      yearSelect.addEventListener('change',()=>{
+        yearControl.filter.year=yearSelect.value;
+        if(!l.on) toggleLayer(l.id,row);
+        else window.selectM7Impact?.(l.id===m7BurnsId?'burn':'defo',false);
+        refreshM7LayerFilter(l.id);
+      });
+    }
 
     // Toggle on/off al hacer click en el área principal (excluyendo controles)
     row.querySelector('.layer-main').addEventListener('click',e=>{
@@ -5271,7 +5312,7 @@ function toggleLayer(layerId,rowEl){
   }
   if(currentModule==='2'){ renderM2Stats(); renderM2Donut(); }
   if(currentModule==='7'&&!isOn&&(layerId===m7BurnsId||layerId===m7DeforestationId)){
-    window.selectM7Impact?.(layerId===m7BurnsId?'burn':'defo');
+    window.selectM7Impact?.(layerId===m7BurnsId?'burn':'defo',false);
   }
   if(currentModule==='9' && typeof window.renderM9DataPanel==='function') window.renderM9DataPanel();
 }
@@ -5561,7 +5602,7 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/m8_ine_panel.js?v=20260925-cuencas-ap"></script>
 <script src="assets/capas/m9/m9_aop_data.js?v=20260904c"></script>
 <script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
-<script src="assets/capas/m7_deforestacion_panel.js"></script>
-<script src="assets/capas/m7_quemas_panel.js"></script>
+<script src="assets/capas/m7_deforestacion_panel.js?v=year-selector"></script>
+<script src="assets/capas/m7_quemas_panel.js?v=year-selector"></script>
 </body>
 </html>

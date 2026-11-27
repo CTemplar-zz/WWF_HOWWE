@@ -55,8 +55,7 @@
     const area=data.scopes[m7BurnFilter.scope];
     const code=m7BurnFilter.coverage.split(':')[1];
     if(code&&!area.detail[code]&&!area.mapDetail?.[code]) m7BurnFilter.coverage='total';
-    moduleLayers['7:'+m7BurnsId]?.redraw?.();
-    renderMapLegend('7');
+    refreshM7LayerFilter(m7BurnsId);
     renderBurns();
   }
   panel.addEventListener('change',event=>{
@@ -89,14 +88,17 @@
     renderBurns();
   }
   window.renderM7DeforestationPanel=render;
-  window.selectM7Impact=function(tab){
+  window.selectM7Impact=function(tab,activate=true){
     selectedTab=tab;
     const module=MODULES['7'];
-    module.layers.find(layer=>layer.id===m7DeforestationId).on=tab==='defo';
-    module.layers.find(layer=>layer.id===m7BurnsId).on=tab==='burn';
-    renderLayerList('7',module);
-    renderMapLegend('7');
-    updateStatusLayers();
+    const id=tab==='defo'?m7DeforestationId:m7BurnsId;
+    const layer=module.layers.find(layer=>layer.id===id);
+    if(activate&&!layer.on){
+      layer.on=true;
+      renderLayerList('7',module);
+      renderMapLegend('7');
+      updateStatusLayers();
+    }
     render('7');
     if(tab==='burn'){
       const bounds=boundsFromLonLatArray(data.bounds);

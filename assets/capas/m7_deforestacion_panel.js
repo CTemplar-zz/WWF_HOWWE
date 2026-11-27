@@ -48,10 +48,7 @@
     const field=event.target.dataset.key;
     if(!field) return;
     m7DeforestationFilter[field]=event.target.value;
-    const layer=moduleLayers['7:'+m7DeforestationId];
-    if(layer?.rerenderTiles) layer.rerenderTiles();
-    else layer?.redraw?.();
-    renderMapLegend('7');
+    refreshM7LayerFilter(m7DeforestationId);
     render();
     panel.querySelector(`[data-key="${field}"]`)?.focus();
   });

@@ -25,3 +25,11 @@
   font: inherit; padding: 4px 6px;
 }
 .m7-burn-year:hover, .m7-burn-year:focus-visible { text-decoration: underline; }
+.m7-layer-year {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 8px 6px 32px; color: var(--text-dim); font-size: 11px;
+}
+.m7-layer-year-select {
+  border: 1px solid var(--border); border-radius: 5px; padding: 3px 6px;
+  background: var(--bg-panel); color: var(--text); font: inherit;
+}
