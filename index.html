@@ -58,7 +58,9 @@
 <script src="assets/capas/m7_deforestacion_data.js"></script>
 <script src="assets/capas/m7_quemas_data.js"></script>
 <script src="assets/capas/m7_quemas_layer.js"></script>
-<link rel="stylesheet" href="assets/capas/m7_deforestacion.css?v=year-selector">
+<script src="assets/capas/m7_cobertura_data.js"></script>
+<script src="assets/capas/m7_cobertura_layer.js"></script>
+<link rel="stylesheet" href="assets/capas/m7_deforestacion.css?v=coverage">
 <script src="assets/capas/geo_burns_m3.js"></script>
 <script src="assets/capas/geo_landcover_m1.js"></script>
 <!-- geo_sea.js removido: migrado a PMTiles en assets/tiles/sea.pmtiles -->
@@ -1312,6 +1314,16 @@ function m7YearControl(id){
   if(id===m7BurnsId && window.M7_BURNS){
     return {filter:m7BurnFilter,years:window.M7_BURNS.years,all:false};
   }
+  if(id===m7CoverId && window.M7_COVER){
+    return {filter:m7CoverFilter,years:window.M7_COVER.years,all:false};
+  }
+  return null;
+}
+
+function m7ImpactTab(id){
+  if(id===m7DeforestationId) return 'defo';
+  if(id===m7BurnsId) return 'burn';
+  if(id===m7CoverId) return 'cover';
   return null;
 }
 
@@ -1541,6 +1553,7 @@ const MODULES = {
       {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'comunidades_charagua',name:'Comunidades',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Comunidades_Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/comunidades_charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       ...CHARAGUA_ZONING_LAYERS,
+      ...(window.M7_COVER?[{id:m7CoverId,name:'Cobertura MapBiomas 2020–2025',group:'Cobertura y uso del suelo',color:'#1f8d49',opacity:100,on:false,bounds:window.M7_COVER.bounds,swatch:'linear-gradient(90deg,#1f8d49,#d6bc74,#e974ed,#2532e4)',noDownload:true}]:[]),
       {id:'uso_suelo_charagua',name:'Uso del suelo',group:'Cobertura y uso del suelo',color:'#1f8d49',opacity:100,on:false,rasterPmtiles:'assets/tiles/uso_suelo_charagua.pmtiles',maxDataZoom:12,bounds:[-63.48915380438321,-20.491968878622888,-58.80900093660016,-17.973784394174555],downloadUrl:'assets/downloads/uso_suelo_charagua.tif',downloadLabel:'Descargar TIFF'},
       {id:'sitios_valor_sagrado',name:'Sitios de valor sagrado',group:'Sitios de valor cultural',color:'#55ff00',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_valor_sagrado.geojson',downloadUrl:'assets/downloads/sitios_valor_sagrado.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'sitios_serranias',name:'Sitios de valor en serranías',group:'Sitios de valor cultural',color:'#cdaa66',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_serranias.geojson',downloadUrl:'assets/downloads/sitios_serranias.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1656,6 +1669,15 @@ Object.values(MODULES).forEach(mod => {
   });
 });
 const LAYER_METADATA = {
+  [m7CoverId]: {
+    title:'Cobertura MapBiomas de Charagua',
+    body:[
+      'Cobertura anual a 30 m. Los años 2020 a 2024 corresponden a la Colección 3 y 2025 a la Colección 4.',
+      'La vista de conversión muestra píxeles naturales no boscosos del año base clasificados como usos antrópicos en el año final. Los píxeles sin observación no se consideran conversiones.',
+      'El color de la conversión identifica la cobertura de origen. El panel detalla la clase de origen y el uso de destino.'
+    ],
+    links:[{label:'Leyendas de MapBiomas Bolivia',url:'https://bolivia.mapbiomas.org/iniciativas-y-productos/cobertura-y-uso-del-suelo/cobertura/'}]
+  },
   [m7BurnsId]: {
     title:'Quemas por cobertura 2015–2025',
     body:[
@@ -4192,6 +4214,7 @@ function createLazyGeoJSONLayer(id, layerDef){
 function buildModuleLayer(id,mod){
   const layerDef=mod.layers.find(l=>l.id===id)||{color:'#888'};
   if(id===m7BurnsId) return createM7BurnLayer(layerDef);
+  if(id===m7CoverId) return createM7CoverLayer(layerDef);
   if(layerDef.wms) return createWMSLayer(layerDef);
   if(layerDef.rasterPmtiles) return createRasterPMTilesLayer(layerDef);
   // PMTiles (vector tiles)
@@ -4591,9 +4614,14 @@ function renderLayerList(modId, mod){
       const yearSelect=row.querySelector('.m7-layer-year-select');
       yearSelect.value=yearControl.filter.year;
       yearSelect.addEventListener('change',()=>{
+        const previous=Number(yearControl.filter.year)-1===Number(yearControl.filter.base);
         yearControl.filter.year=yearSelect.value;
+        if(l.id===m7CoverId){
+          if(previous) m7CoverFilter.base=Number(m7CoverFilter.year)-1;
+          window.normalizeM7CoverYear?.();
+        }
         if(!l.on) toggleLayer(l.id,row);
-        else window.selectM7Impact?.(l.id===m7BurnsId?'burn':'defo',false);
+        else window.selectM7Impact?.(m7ImpactTab(l.id),false);
         refreshM7LayerFilter(l.id);
       });
     }
@@ -5205,6 +5233,7 @@ function fishRecordLegendItems(layerDef){
 }
 
 function layerLegendSpec(layerDef){
+  if(layerDef.id===m7CoverId) return m7CoverLegend();
   if(layerDef.id===m7BurnsId) return m7BurnLegend();
   if(layerDef.id===m7DeforestationId) return {title:layerDef.name,items:m7DeforestationColors.flatMap((c,i)=>!m7DeforestationFilter.year||Number(m7DeforestationFilter.year)===2016+i?[{c,l:String(2016+i),v:''}]:[])};
   if(layerDef.charaguaZoning) return {title:layerDef.name,items:layerDef.zoningLegend};
@@ -5311,8 +5340,8 @@ function toggleLayer(layerId,rowEl){
     if(legend) legend.classList.remove('collapsed');
   }
   if(currentModule==='2'){ renderM2Stats(); renderM2Donut(); }
-  if(currentModule==='7'&&!isOn&&(layerId===m7BurnsId||layerId===m7DeforestationId)){
-    window.selectM7Impact?.(layerId===m7BurnsId?'burn':'defo',false);
+  if(currentModule==='7'&&!isOn&&m7ImpactTab(layerId)){
+    window.selectM7Impact?.(m7ImpactTab(layerId),false);
   }
   if(currentModule==='9' && typeof window.renderM9DataPanel==='function') window.renderM9DataPanel();
 }
@@ -5603,6 +5632,7 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/m9/m9_aop_data.js?v=20260904c"></script>
 <script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
 <script src="assets/capas/m7_deforestacion_panel.js?v=year-selector"></script>
-<script src="assets/capas/m7_quemas_panel.js?v=year-selector"></script>
+<script src="assets/capas/m7_cobertura_panel.js"></script>
+<script src="assets/capas/m7_quemas_panel.js?v=coverage"></script>
 </body>
 </html>

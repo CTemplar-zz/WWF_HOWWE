@@ -145,8 +145,7 @@ def annual_and_filters(root, out, items, municipality):
     return raster,annual
 
 
-def pack_tiles(raster):
-    tile_dir=PORTAL/'assets/tiles/m7_quemas'
+def pack_tiles(raster, years=YEARS, tile_dir=PORTAL/'assets/tiles/m7_quemas', title='Quemas'):
     tile_dir.mkdir(parents=True,exist_ok=True)
     with rio.open(raster) as source:
         bounds=transform_bounds(source.crs,WGS,*source.bounds)
@@ -164,7 +163,7 @@ def pack_tiles(raster):
         tile_list=sorted(mercantile.tiles(*bounds,range(MAX_ZOOM+1)),
                          key=lambda tile:zxy_to_tileid(tile.z,tile.x,tile.y))
         indices=np.arange(256)
-        for band,year in enumerate(YEARS,1):
+        for band,year in enumerate(years,1):
             count=0
             # Reproject once. Coarser zooms sample the native Mercator grid by nearest neighbor.
             web=np.zeros(((y1-y0+1)*256,(x1-x0+1)*256),dtype=np.uint16)
@@ -197,7 +196,7 @@ def pack_tiles(raster):
                     writer.write_tile(zxy_to_tileid(tile.z,tile.x,tile.y),buf.getvalue())
                     count+=1
                 assert count,year
-                writer.finalize(tile_header.copy(),dict(name=f'Quemas {year}',bounds=list(bounds)))
+                writer.finalize(tile_header.copy(),dict(name=f'{title} {year}',bounds=list(bounds)))
             del web
             print(f'{year}: {count} tiles',flush=True)
     return bounds

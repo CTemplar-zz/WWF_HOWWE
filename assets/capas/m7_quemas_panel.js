@@ -8,7 +8,8 @@
   tabs.setAttribute('role','group');
   tabs.setAttribute('aria-label','Indicadores de Charagua');
   tabs.innerHTML='<button type="button" class="m3-panel-tab" data-impact="defo">Deforestación</button>'
-    +'<button type="button" class="m3-panel-tab" data-impact="burn">Quemas</button>';
+    +'<button type="button" class="m3-panel-tab" data-impact="burn">Quemas</button>'
+    +(window.M7_COVER?'<button type="button" class="m3-panel-tab" data-impact="cover">Cobertura</button>':'');
   right.insertBefore(tabs,right.querySelector('.info-h'));
   const panel=document.createElement('section');
   panel.className='ts-card';
@@ -75,8 +76,9 @@
     renderDeforestation(modId);
     tabs.hidden=modId!=='7';
     panel.hidden=modId!=='7'||selectedTab!=='burn';
+    window.renderM7CoverPanel?.(modId==='7'&&selectedTab==='cover');
     if(modId!=='7') return;
-    document.getElementById('m7DeforestationPanel').hidden=selectedTab==='burn';
+    document.getElementById('m7DeforestationPanel').hidden=selectedTab!=='defo';
     tabs.querySelectorAll('[data-impact]').forEach(tab=>{
       const active=tab.dataset.impact===selectedTab;
       tab.classList.toggle('active',active);
@@ -91,17 +93,20 @@
   window.selectM7Impact=function(tab,activate=true){
     selectedTab=tab;
     const module=MODULES['7'];
-    const id=tab==='defo'?m7DeforestationId:m7BurnsId;
+    const id=tab==='defo'?m7DeforestationId:tab==='burn'?m7BurnsId:m7CoverId;
     const layer=module.layers.find(layer=>layer.id===id);
-    if(activate&&!layer.on){
+    const cover=module.layers.find(layer=>layer.id===m7CoverId);
+    const hideCover=activate&&tab!=='cover'&&cover?.on;
+    if(activate&&(!layer.on||hideCover)){
       layer.on=true;
+      if(hideCover) cover.on=false;
       renderLayerList('7',module);
       renderMapLegend('7');
       updateStatusLayers();
     }
     render('7');
-    if(tab==='burn'){
-      const bounds=boundsFromLonLatArray(data.bounds);
+    if(tab==='burn'||tab==='cover'){
+      const bounds=boundsFromLonLatArray(layer.bounds);
       if(bounds&&(map.getZoom()<7||!map.getBounds().intersects(bounds))) map.fitBounds(bounds.pad(.06),{maxZoom:9});
     }
   };
