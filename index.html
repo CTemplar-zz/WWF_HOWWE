@@ -394,6 +394,7 @@
   .module-icon { width: 38px; height: 38px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; color: white; }
   .module-title h2 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 600; }
   .module-title .sub { font-size: 12px; color: var(--text-soft); margin-top: 3px; }
+  .module-guide:not([hidden]) { display: inline-block; margin-top: 6px; color: var(--accent); font-size: 12px; font-weight: 600; text-underline-offset: 2px; }
   .layer-list { display: flex; flex-direction: column; gap: 2px; }
   .layer {
     display: flex; flex-direction: column;
@@ -1047,6 +1048,7 @@
           <div>
             <h2 id="modTitle">Marco espacial base</h2>
             <div class="sub" id="modSub">Polígonos, zonificación, límites administrativos</div>
+            <a class="module-guide" id="m7Guide" href="assets/downloads/Manual_Geoportal_PFP_M7_Charagua.pdf" target="_blank" rel="noopener" hidden>Manual de uso del M7 (PDF)</a>
           </div>
         </div>
       </div>
@@ -5318,6 +5320,7 @@ function renderModule(modId){
   document.getElementById('modIcon').style.background=mod.color;
   document.getElementById('modTitle').textContent=mod.title;
   document.getElementById('modSub').textContent=mod.sub;
+  document.getElementById('m7Guide').hidden=modId!=='7';
   document.getElementById('layerCount').textContent=`${mod.layers.length} capas`;
   renderLayerList(modId, mod);
   renderRightPanelKPIs(modId);
