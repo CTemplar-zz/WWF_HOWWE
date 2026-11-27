@@ -47,6 +47,11 @@
   panel.addEventListener('change',event=>{
     const field=event.target.dataset.key;
     if(!field) return;
+    if(field==='scope'){
+      setM7Scope(m7DeforestationId,event.target.value);
+      panel.querySelector('[data-key="scope"]')?.focus();
+      return;
+    }
     m7DeforestationFilter[field]=event.target.value;
     refreshM7LayerFilter(m7DeforestationId);
     render();

@@ -62,6 +62,11 @@
   panel.addEventListener('change',event=>{
     const field=event.target.dataset.filter;
     if(!field) return;
+    if(field==='scope'){
+      setM7Scope(m7BurnsId,event.target.value);
+      panel.querySelector('[data-filter="scope"]')?.focus();
+      return;
+    }
     updateFilter(field,event.target.value);
     panel.querySelector(`[data-filter="${field}"]`)?.focus();
   });

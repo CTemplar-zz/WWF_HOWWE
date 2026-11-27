@@ -63,6 +63,11 @@
   panel.addEventListener('change',event=>{
     const field=event.target.dataset.cover;
     if(!field) return;
+    if(field==='scope'){
+      setM7Scope(m7CoverId,event.target.value);
+      panel.querySelector('[data-cover="scope"]')?.focus();
+      return;
+    }
     const previous=Number(m7CoverFilter.year)-1===Number(m7CoverFilter.base);
     m7CoverFilter[field]=event.target.value;
     if(field==='year'&&previous) m7CoverFilter.base=Number(m7CoverFilter.year)-1;

@@ -170,6 +170,11 @@
   }
 
   function applySelection(name){
+    if(currentModule==='7'){
+      setM7ProtectedArea(name);
+      closeFilter();
+      return;
+    }
     if(selectionMode==='single'){
       selectedAPs.clear();
       selectedAPs.add(name);
@@ -186,6 +191,7 @@
   }
 
   function clearSelection(){
+    if(currentModule==='7'){setM7ProtectedArea(null);return;}
     selectedAPs.clear();
     updateAPMapFilter();
     renderAPList();
@@ -195,6 +201,7 @@
   }
 
   window.setProtectedAreaFilter=function(names){
+    if(currentModule==='7'){setM7ProtectedArea(Array.isArray(names)?names[0]:null);return;}
     selectedAPs.clear();
     (Array.isArray(names)?names:[]).forEach(name=>{
       const match=APN.find(ap=>normalize(ap.name)===normalize(name));
@@ -211,10 +218,11 @@
 
   function renderFilterList(query=''){
     const q=normalize(query);
-    const rows=APN.filter(ap=>!q||normalize(`${ap.name} ${ap.cat}`).includes(q));
-    filterList.classList.toggle('ap-filter-mode-single',selectionMode==='single');
+    const isM7=currentModule==='7';
+    const rows=(isM7?m7FilterAreas():APN).filter(ap=>!q||normalize(`${ap.name} ${ap.cat||''}`).includes(q));
+    filterList.classList.toggle('ap-filter-mode-single',isM7||selectionMode==='single');
     filterList.innerHTML=rows.map(ap=>{
-      const selected=selectedAPs.has(ap.name);
+      const selected=isM7?m7SelectedAP===ap.name:selectedAPs.has(ap.name);
       return `<button class="ap-filter-item${selected?' selected':''}" type="button" data-ap="${escapeHTML(ap.name)}" aria-pressed="${selected}">
         <span class="ap-filter-check">${selected?'✓':''}</span>
         <span class="ap-filter-item-name">${escapeHTML(ap.name)}</span>
@@ -228,7 +236,10 @@
   }
 
   function updateFilterControls(){
-    const count=selectedAPs.size;
+    const isM7=currentModule==='7';
+    const count=isM7?Number(Boolean(m7SelectedAP)):selectedAPs.size;
+    const modes=singleButton.parentElement;
+    modes.style.display=isM7?'none':'';
     filterCount.textContent=String(count);
     filterCount.classList.toggle('visible',count>0);
     filterButton.classList.toggle('active',count>0||filterPanel.classList.contains('open'));
@@ -283,6 +294,7 @@
     if(modId!=='4') restoreDefaultCards();
     originalRenderModule(modId);
     filterWrap.classList.toggle('module-hidden',!filterModules.has(modId));
+    renderFilterList(filterSearch.value);
     if(modId==='4' && typeof renderM4Stats==='function') renderM4Stats();
   };
 

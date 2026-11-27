@@ -60,6 +60,7 @@
 <script src="assets/capas/m7_quemas_layer.js"></script>
 <script src="assets/capas/m7_cobertura_data.js"></script>
 <script src="assets/capas/m7_cobertura_layer.js"></script>
+<script src="assets/capas/m7_ap_filter.js"></script>
 <link rel="stylesheet" href="assets/capas/m7_deforestacion.css?v=coverage">
 <script src="assets/capas/geo_burns_m3.js"></script>
 <script src="assets/capas/geo_landcover_m1.js"></script>
@@ -1327,13 +1328,14 @@ function m7ImpactTab(id){
   return null;
 }
 
-function refreshM7LayerFilter(id){
+function refreshM7LayerFilter(id,updateLegend=true){
   const layer=moduleLayers['7:'+id];
   if(layer?.rerenderTiles) layer.rerenderTiles();
   else layer?.redraw?.();
   const select=document.querySelector(`#layerList [data-lid="${id}"] .m7-layer-year-select`);
-  if(select) select.value=m7YearControl(id).filter.year;
-  renderMapLegend('7');
+  const control=m7YearControl(id);
+  if(select&&control) select.value=control.filter.year;
+  if(updateLegend) renderMapLegend('7');
 }
 
 const MODULES = {
@@ -1545,16 +1547,14 @@ const MODULES = {
   '7': { title:'AIOC Charagua Iyambae', sub:'Zonas territoriales, áreas protegidas y límites departamentales', color:'#8a6f3e',
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 6.5 9 4l6 2.5 6-2.5v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
     layers:[
-      {id:'m7_limites_aps',name:'Límites de áreas protegidas',color:'#1e664e',opacity:100,on:true,geojsonUrl:'assets/capas/m7_limites_aps.geojson',bounds:[-63.5,-20.55,-57.6,-17.8],downloadUrl:'assets/capas/m7_limites_aps.geojson',downloadLabel:'Descargar GeoJSON'},
+      {id:'m7_limites_aps',name:'Límites de áreas protegidas',color:'#1e664e',opacity:100,on:true,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=ap-filter',bounds:[-63.5,-20.55,-57.6,-17.8],downloadUrl:'assets/capas/m7_limites_aps.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:m7DeforestationId,name:'Deforestación 2016–2025',group:'Deforestación',color:'#dc4126',opacity:100,on:true,pmtiles:'assets/tiles/m7_deforestacion_charagua.pmtiles',maxDataZoom:12,bounds:[-63.479719,-20.4629915,-57.6985212,-17.8999771],swatch:'linear-gradient(90deg,#fff4a3,#fa8c33,#c5272e,#570f45)',downloadUrl:'assets/downloads/Deforestacion_Charagua_2016_2025_capas.zip',downloadLabel:'Descargar capas en shapefile'},
       {id:m7BurnsId,name:'Quemas 2015–2025',group:'Quemas',color:'#8d1f46',opacity:100,on:false,bounds:window.M7_BURNS?.bounds,swatch:'linear-gradient(90deg,#8d1f46 0 33%,#f27c24 33% 66%,#737280 66%)',downloadUrl:'assets/downloads/Quemas_Charagua_2015_2025_SIG.zip',downloadLabel:'Descargar capas de quemas'},
-      {id:'aioc_charagua_zonas',name:'Zonas AIOC Charagua Iyambae',color:'#45ddb0',opacity:100,on:false,downloadUrl:'assets/downloads/aioc_charagua_zonas.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'tcos',name:'TCOs',color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'comunidades_charagua',name:'Comunidades',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Comunidades_Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/comunidades_charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       ...CHARAGUA_ZONING_LAYERS,
       ...(window.M7_COVER?[{id:m7CoverId,name:'Cobertura MapBiomas 2020–2025',group:'Cobertura y uso del suelo',color:'#1f8d49',opacity:100,on:false,bounds:window.M7_COVER.bounds,swatch:'linear-gradient(90deg,#1f8d49,#d6bc74,#e974ed,#2532e4)',noDownload:true}]:[]),
-      {id:'uso_suelo_charagua',name:'Uso del suelo',group:'Cobertura y uso del suelo',color:'#1f8d49',opacity:100,on:false,rasterPmtiles:'assets/tiles/uso_suelo_charagua.pmtiles',maxDataZoom:12,bounds:[-63.48915380438321,-20.491968878622888,-58.80900093660016,-17.973784394174555],downloadUrl:'assets/downloads/uso_suelo_charagua.tif',downloadLabel:'Descargar TIFF'},
       {id:'sitios_valor_sagrado',name:'Sitios de valor sagrado',group:'Sitios de valor cultural',color:'#55ff00',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_valor_sagrado.geojson',downloadUrl:'assets/downloads/sitios_valor_sagrado.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'sitios_serranias',name:'Sitios de valor en serranías',group:'Sitios de valor cultural',color:'#cdaa66',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_serranias.geojson',downloadUrl:'assets/downloads/sitios_serranias.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'salinas',name:'Salinas',group:'Sitios de valor cultural',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/salinas.geojson',downloadUrl:'assets/downloads/salinas.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1578,9 +1578,8 @@ const MODULES = {
       {id:'presion_ganaderia_pastura',name:'Ganadería',group:'Presiones Antropicas',color:'#ffaa00',opacity:100,on:false,geojsonUrl:'assets/capas/presion_ganaderia_pastura.geojson',downloadUrl:'assets/downloads/presion_ganaderia_pastura.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_contaminacion_agua',name:'Contaminación y extracción de agua',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_contaminacion_agua.geojson',downloadUrl:'assets/downloads/presion_contaminacion_agua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_pesca',name:'Pesca',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_pesca.geojson',downloadUrl:'assets/downloads/presion_pesca.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'presion_quemas_incendios',name:'Quemas e incendios (2019-2024)',group:'Presiones Antropicas',color:'#d6452c',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_quemas_incendios.pmtiles',maxDataZoom:12,downloadUrl:'assets/downloads/presion_quemas_incendios.tif',downloadLabel:'Descargar TIFF'},
       {id:'presion_deforestacion',name:'Deforestación',group:'Presiones Antropicas',color:'#6f8b2d',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_deforestacion.pmtiles',maxDataZoom:12},
-      {id:'apn',name:'Áreas Protegidas',color:'#2c8a4d',opacity:100,on:false},
+      {id:'m7_areas_protegidas',name:'Áreas Protegidas',color:'#2c8a4d',opacity:55,on:false,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=ap-filter',noDownload:true},
       {id:'departamentos',name:'Departamentos de Bolivia',color:'#000000',opacity:100,on:true},
     ],
     legend:{title:'Zonas AIOC Charagua Iyambae',ind:'M7',items:[
@@ -1672,6 +1671,7 @@ const LAYER_METADATA = {
   [m7CoverId]: {
     title:'Cobertura MapBiomas de Charagua',
     body:[
+      'Fuente: MapBiomas Bolivia.',
       'Cobertura anual a 30 m. Los años 2020 a 2024 corresponden a la Colección 3 y 2025 a la Colección 4.',
       'La vista de conversión muestra píxeles naturales no boscosos del año base clasificados como usos antrópicos en el año final. Los píxeles sin observación no se consideran conversiones.',
       'El color de la conversión identifica la cobertura de origen. El panel detalla la clase de origen y el uso de destino.'
@@ -1681,6 +1681,7 @@ const LAYER_METADATA = {
   [m7BurnsId]: {
     title:'Quemas por cobertura 2015–2025',
     body:[
+      'Fuente: MapBiomas Bolivia.',
       'MapBiomas Fuego Bolivia, Colección 1, cruzado con la cobertura del mismo año de MapBiomas Bolivia, Colección 4.',
       'El mapa muestra las quemas observadas y permite filtrar por municipio, área protegida y cobertura. El panel incluye las superficies del Excel de referencia.',
       'El ZIP contiene una capa con un registro por año, los polígonos de intersección con atributos para filtrar por área y cobertura, y el TIFF anual de cruces.'
@@ -1693,6 +1694,7 @@ const LAYER_METADATA = {
   [m7DeforestationId]: {
     title:'Deforestación de Charagua 2016–2025',
     body:[
+      'Fuente: SIMB.',
       'El ámbito inicial reúne el municipio de Charagua y las áreas protegidas de la unión territorial.',
       'El panel permite consultar el municipio o una AP, el año y la clase de protección. Las zonas núcleo se incluyen en protección estricta. Los solapes y sectores sin zonificación se muestran por separado.',
       'El ZIP contiene una capa con un polígono multiparte por año y una capa de intersecciones por ámbito y clase. Los ámbitos se superponen entre sí y se consultan individualmente.'
@@ -2219,7 +2221,6 @@ const DATA_FILES = {
   'mineria_ilegal':  'assets/capas/Mineria_Ilegal_AP_Todos.geojson',
   // amenaza_sequia: ahora servida como vector tiles (assets/tiles/amenaza_sequia.pmtiles)
   'amenaza_sequia_mdryt': 'assets/capas/amenaza_sequia_mdryt.geojson',
-  'aioc_charagua_zonas': 'assets/capas/ZONAS_AIOC_CHARAGUA.geojson',
   'comunidades_charagua': 'assets/capas/Comunidades_Charagua.geojson',
   'charagua_limite': 'assets/capas/Charagua.geojson',
   'sitios_valor_sagrado': 'assets/capas/sitios_valor_sagrado.geojson',
@@ -2692,13 +2693,19 @@ function createGeoJSONLayer(id, layerDef){
   let data=geoData[id];
   if(layerDef.recordLayer && geoData['registros_peces_m2']) data=geoData['registros_peces_m2'];
   if(!data) return L.layerGroup();
-  if(id==='m7_limites_aps'){
+  if(id==='m7_limites_aps'||id==='m7_areas_protegidas'){
     if(!map.getPane('m7-ap-outlines')) map.createPane('m7-ap-outlines').style.zIndex=440;
-    return L.geoJSON(data,{
+    const outlines=id==='m7_limites_aps';
+    const layer=L.geoJSON(null,{
       pane:'m7-ap-outlines',
-      style:{color:layerDef.color,weight:2.2,fill:false,fillOpacity:0},
-      onEachFeature:(feature,layer)=>layer.bindTooltip(escapeHTML(feature.properties.nombre_ap),{sticky:true})
+      filter:feature=>!m7SelectedAP||m7SelectedAP===feature.properties.nombre_ap,
+      style:()=>({color:layerDef.color,weight:outlines?2.2:1.5,fill:!outlines,
+        opacity:layerDef.opacity/100,fillOpacity:outlines?0:layerDef.opacity/100}),
+      onEachFeature:(feature,polygon)=>polygon.bindTooltip(escapeHTML(feature.properties.nombre_ap),{sticky:true})
     });
+    layer.refreshM7Boundaries=()=>{layer.clearLayers();layer.addData(data);};
+    layer.refreshM7Boundaries();
+    return layer;
   }
   if(['m9_limites_aps','m9_aop_sernap','m9_lineas_at','m9_plantas','m9_represas'].includes(id)){
     if(id==='m9_limites_aps') registerM9ProtectedAreas(data);
@@ -5300,6 +5307,7 @@ function renderMapLegend(modId){
 }
 
 function renderModule(modId){
+  const wasM7=currentModule==='7';
   clearLayerHighlight();
   Object.values(moduleLayers).forEach(l=>{if(map.hasLayer(l))map.removeLayer(l);});
   currentModule=modId;
@@ -5314,6 +5322,12 @@ function renderModule(modId){
   renderRightPanelKPIs(modId);
   renderMapLegend(modId);
   updateStatusLayers();
+  if(wasM7||modId==='7'){
+    renderAPList();
+    document.getElementById('crumbArea').textContent=modId==='7'
+      ? m7SelectedAP||'6 Áreas Protegidas'
+      : `${APN.length} Áreas Protegidas`;
+  }
 }
 function toggleLayer(layerId,rowEl){
   const key=currentModule+':'+layerId;
@@ -5477,9 +5491,10 @@ function initGlobalSearch(){
 }
 function renderAPList(){
   const el=document.getElementById('apList'); el.innerHTML='';
-  APN.forEach(ap=>{
+  const rows=currentModule==='7'?m7FilterAreas():APN;
+  rows.forEach(ap=>{
     const r=document.createElement('div');
-    const isSel=selectedAPs.has(ap.name);
+    const isSel=currentModule==='7'?m7SelectedAP===ap.name:selectedAPs.has(ap.name);
     r.className='ap-item'+(isSel?' selected':'');
     r.innerHTML=`<span style="flex:1;min-width:0;line-height:1.3;white-space:normal;word-break:break-word">${ap.name}</span><span class="cat mono" style="flex-shrink:0" title="${ap.cat||''}">${catAcronym(ap.cat)}</span>`;
     r.addEventListener('click',e=>{
@@ -5493,8 +5508,8 @@ function renderAPList(){
   if(apHeader){
     const span=apHeader.querySelector('.panel-h-left');
     if(span){
-      const total=APN.length;
-      const sel=selectedAPs.size;
+      const total=rows.length;
+      const sel=currentModule==='7'?Number(Boolean(m7SelectedAP)):selectedAPs.size;
       const txt = sel===0 ? `Áreas Protegidas (${total})` : `Áreas Protegidas (${sel}/${total})`;
       span.innerHTML = span.innerHTML.replace(/Áreas Protegidas[^<]*/,'')+txt;
       // El caret quedó, asegurar que esté
@@ -5505,6 +5520,7 @@ function renderAPList(){
   }
 }
 function selectAP(ap){
+  if(currentModule==='7'){setM7ProtectedArea(ap.name);return;}
   currentAP=ap;
   if(currentModule==='2' || currentModule==='4'){
     selectedAPs.clear();
@@ -5565,9 +5581,10 @@ document.getElementById('zoomIn').addEventListener('click',()=>map.zoomIn());
 document.getElementById('zoomOut').addEventListener('click',()=>map.zoomOut());
 document.getElementById('resetView').addEventListener('click',()=>{
   map.flyTo([-16.5,-64.5],5); currentAP=null;
+  if(currentModule==='7'){setM7ProtectedArea(null);return;}
   selectedAPs.clear();
   updateAPMapFilter();
-  document.getElementById('crumbArea').textContent=`${APN.length} Áreas Protegidas`;
+  if(currentModule!=='7') document.getElementById('crumbArea').textContent=`${APN.length} Áreas Protegidas`;
   document.getElementById('rightTitle').textContent='Bolivia';
   document.getElementById('rightSub').textContent='Sistema Nacional de Áreas Protegidas · SERNAP';
   renderAPList();
@@ -5618,12 +5635,12 @@ loadAllGeoData().then(()=>{
   });
   renderModule(currentModule);
   renderAPList();
-  document.getElementById('crumbArea').textContent=`${APN.length} Áreas Protegidas`;
+  if(currentModule!=='7') document.getElementById('crumbArea').textContent=`${APN.length} Áreas Protegidas`;
   const searchInput=document.getElementById('globalSearchInput');
   if(searchInput?.value) renderSearchPanel(searchResults(searchInput.value),searchInput.value);
 });
 </script>
-<script src="assets/capas/m4_ap_filter_panel.js"></script>
+<script src="assets/capas/m4_ap_filter_panel.js?v=charagua-ap"></script>
 <script src="assets/capas/m3_deforestation_panel.js"></script>
 <script src="assets/capas/m1_landcover_panel.js"></script>
 <script src="assets/capas/m6_nbi_panel.js"></script>
@@ -5631,8 +5648,8 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/m8_ine_panel.js?v=20260925-cuencas-ap"></script>
 <script src="assets/capas/m9/m9_aop_data.js?v=20260904c"></script>
 <script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
-<script src="assets/capas/m7_deforestacion_panel.js?v=year-selector"></script>
-<script src="assets/capas/m7_cobertura_panel.js"></script>
-<script src="assets/capas/m7_quemas_panel.js?v=coverage"></script>
+<script src="assets/capas/m7_deforestacion_panel.js?v=charagua-ap"></script>
+<script src="assets/capas/m7_cobertura_panel.js?v=charagua-ap"></script>
+<script src="assets/capas/m7_quemas_panel.js?v=charagua-ap"></script>
 </body>
 </html>
