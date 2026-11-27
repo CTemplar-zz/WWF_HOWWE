@@ -57,9 +57,9 @@
 <script src="assets/capas/charagua_zoning_config.js"></script>
 <script src="assets/capas/m7_deforestacion_data.js"></script>
 <script src="assets/capas/m7_quemas_data.js"></script>
-<script src="assets/capas/m7_quemas_layer.js"></script>
+<script src="assets/capas/m7_quemas_layer.js?v=persistencia"></script>
 <script src="assets/capas/m7_cobertura_data.js"></script>
-<script src="assets/capas/m7_cobertura_layer.js"></script>
+<script src="assets/capas/m7_cobertura_layer.js?v=orden-m7"></script>
 <script src="assets/capas/m7_ap_filter.js"></script>
 <link rel="stylesheet" href="assets/capas/m7_deforestacion.css?v=coverage">
 <script src="assets/capas/geo_burns_m3.js"></script>
@@ -1313,7 +1313,7 @@ function m7YearControl(id){
     return {filter:m7DeforestationFilter,years:window.M7_DEFORESTATION.years,all:true};
   }
   if(id===m7BurnsId && window.M7_BURNS){
-    return {filter:m7BurnFilter,years:window.M7_BURNS.years,all:false};
+    return {filter:m7BurnFilter,years:window.M7_BURNS.years,all:true};
   }
   if(id===m7CoverId && window.M7_COVER){
     return {filter:m7CoverFilter,years:window.M7_COVER.years,all:false};
@@ -1551,8 +1551,8 @@ const MODULES = {
       {id:m7DeforestationId,name:'Deforestación 2016–2025',group:'Deforestación',color:'#dc4126',opacity:100,on:true,pmtiles:'assets/tiles/m7_deforestacion_charagua.pmtiles',maxDataZoom:12,bounds:[-63.479719,-20.4629915,-57.6985212,-17.8999771],swatch:'linear-gradient(90deg,#fff4a3,#fa8c33,#c5272e,#570f45)',downloadUrl:'assets/downloads/Deforestacion_Charagua_2016_2025_capas.zip',downloadLabel:'Descargar capas en shapefile'},
       {id:m7BurnsId,name:'Quemas 2015–2025',group:'Quemas',color:'#8d1f46',opacity:100,on:false,bounds:window.M7_BURNS?.bounds,swatch:'linear-gradient(90deg,#8d1f46 0 33%,#f27c24 33% 66%,#737280 66%)',downloadUrl:'assets/downloads/Quemas_Charagua_2015_2025_SIG.zip',downloadLabel:'Descargar capas de quemas'},
       {id:'tcos',name:'TCOs',color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'comunidades_charagua',name:'Comunidades',color:'#e1e1e1',opacity:85,on:true,geojsonUrl:'assets/capas/Comunidades_Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/comunidades_charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
+      {id:'charagua_limite',name:'Charagua',color:'#e1e1e1',opacity:85,on:false,geojsonUrl:'assets/capas/Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
+      {id:'comunidades_charagua',name:'Comunidades',color:'#e1e1e1',opacity:85,on:false,geojsonUrl:'assets/capas/Comunidades_Charagua.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/comunidades_charagua.zip',downloadLabel:'Descargar shapefile ZIP'},
       ...CHARAGUA_ZONING_LAYERS,
       ...(window.M7_COVER?[{id:m7CoverId,name:'Cobertura MapBiomas 2020–2025',group:'Cobertura y uso del suelo',color:'#1f8d49',opacity:100,on:false,bounds:window.M7_COVER.bounds,swatch:'linear-gradient(90deg,#1f8d49,#d6bc74,#e974ed,#2532e4)',noDownload:true}]:[]),
       {id:'sitios_valor_sagrado',name:'Sitios de valor sagrado',group:'Sitios de valor cultural',color:'#55ff00',opacity:100,on:false,geojsonUrl:'assets/capas/sitios_valor_sagrado.geojson',downloadUrl:'assets/downloads/sitios_valor_sagrado.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1684,6 +1684,7 @@ const LAYER_METADATA = {
       'Fuente: MapBiomas Bolivia.',
       'MapBiomas Fuego Bolivia, Colección 1, cruzado con la cobertura del mismo año de MapBiomas Bolivia, Colección 4.',
       'El mapa muestra las quemas observadas y permite filtrar por municipio, área protegida y cobertura. El panel incluye las superficies del Excel de referencia.',
+      'Todos los años muestra la persistencia: el número de años con quema entre 2015 y 2025 para el ámbito y la cobertura seleccionados.',
       'El ZIP contiene una capa con un registro por año, los polígonos de intersección con atributos para filtrar por área y cobertura, y el TIFF anual de cruces.'
     ]
   },
@@ -5650,6 +5651,6 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
 <script src="assets/capas/m7_deforestacion_panel.js?v=charagua-ap"></script>
 <script src="assets/capas/m7_cobertura_panel.js?v=charagua-ap"></script>
-<script src="assets/capas/m7_quemas_panel.js?v=charagua-ap"></script>
+<script src="assets/capas/m7_quemas_panel.js?v=persistencia"></script>
 </body>
 </html>

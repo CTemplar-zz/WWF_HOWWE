@@ -28,7 +28,7 @@ function createM7CoverLayer(layerDef){
   const natural=new Set(data.natural), anthropic=new Set(data.anthropic);
   if(!map.getPane('m7-cover-grid')){
     const pane=map.createPane('m7-cover-grid');
-    pane.style.zIndex=430;
+    pane.style.zIndex=405;
     pane.style.pointerEvents='none';
   }
   const layer=L.gridLayer({pane:'m7-cover-grid',tileSize:256,maxNativeZoom:12,maxZoom:18,

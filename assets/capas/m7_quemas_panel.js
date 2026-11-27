@@ -23,7 +23,7 @@
     const {year,scope,coverage}=m7BurnFilter;
     const area=data.scopes[scope];
     const code=coverage.startsWith('code:')?Number(coverage.slice(5)):null;
-    const hasReference=Boolean(area.rows[year]);
+    const hasReference=Object.keys(area.rows).length>0;
     const availableCodes=[...new Set([...Object.keys(area.detail),...Object.keys(area.mapDetail||{})])].sort((a,b)=>a-b);
     const values=y=>code===null?area.mapRows[y][coverage]:(area.mapDetail?.[code]?.[y]??0);
     const reference=y=>code===null?area.rows[y][coverage]:(area.detail[code]?.[y]??0);
@@ -36,9 +36,11 @@
           ${Object.entries(m7BurnStyle).map(([key,entry])=>option(key,entry.label,coverage)).join('')}
           <optgroup label="Clases MapBiomas">${availableCodes.map(key=>option('code:'+key,data.coverage[key].label,coverage)).join('')}</optgroup>
         </select></label>
-        <label>Año del mapa<select data-filter="year">${data.years.map(y=>option(y,y,year)).join('')}</select></label>
+        <label>Año del mapa<select data-filter="year">${option('','Todos los años',year)}${data.years.map(y=>option(y,y,year)).join('')}</select></label>
       </div>
-      <div class="m7-defo-total"><strong>${format.format(values(year))} ha</strong><span>Superficie quemada en ${year} según el mapa</span></div>
+      <div class="m7-defo-total">${year
+        ? `<strong>${format.format(values(year))} ha</strong><span>Superficie quemada en ${year} según el mapa</span>`
+        : '<strong>Persistencia 2015–2025</strong><span>Cada píxel muestra el número de años con quema para el ámbito y la cobertura seleccionados.</span>'}</div>
       <table class="breakdown-table m7-defo-table">
         <caption>Superficie quemada por año (ha)</caption>
         <thead><tr><th scope="col">Año</th><th scope="col">Mapa</th>${hasReference?'<th scope="col">Excel</th>':''}</tr></thead>
@@ -100,11 +102,8 @@
     const module=MODULES['7'];
     const id=tab==='defo'?m7DeforestationId:tab==='burn'?m7BurnsId:m7CoverId;
     const layer=module.layers.find(layer=>layer.id===id);
-    const cover=module.layers.find(layer=>layer.id===m7CoverId);
-    const hideCover=activate&&tab!=='cover'&&cover?.on;
-    if(activate&&(!layer.on||hideCover)){
+    if(activate&&!layer.on){
       layer.on=true;
-      if(hideCover) cover.on=false;
       renderLayerList('7',module);
       renderMapLegend('7');
       updateStatusLayers();
