@@ -53,7 +53,7 @@
 <script src="assets/capas/geo_intersection.js"></script>
 <script src="assets/capas/geo_m4_intersection.js"></script>
 <script src="assets/capas/geo_ap_metrics_m2.js"></script>
-<script src="assets/capas/geo_deforestation_m3.js"></script>
+<script src="assets/capas/geo_deforestation_m3_annual.js"></script>
 <script src="assets/capas/charagua_zoning_config.js"></script>
 <script src="assets/capas/m7_deforestacion_data.js"></script>
 <script src="assets/capas/m7_quemas_data.js"></script>
@@ -915,6 +915,9 @@
   }
   .m3-eco-option.active .m3-eco-check { background: #d6452c; border-color: #d6452c; }
   .m3-eco-value { color: var(--text-dim); font: 500 9.5px 'JetBrains Mono', monospace; white-space: nowrap; }
+  .m3-def-controls { display:grid; gap:6px; margin:5px 0 12px; }
+  .m3-def-controls label { display:grid; gap:2px; color:var(--text-dim); font-size:11px; }
+  .m3-def-controls select { width:100%; padding:5px; color:var(--text); background:var(--bg-panel); border:1px solid var(--border); border-radius:5px; }
   .m3-panel-note { margin-top: 8px; color: var(--text-dim); font-size: 10px; line-height: 1.4; }
   .m3-burns-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin: 4px 0 8px; }
   .m3-burns-toolbar select { border:1px solid var(--border); border-radius:5px; background:var(--bg-panel); color:var(--text); padding:4px; font:inherit; font-size:10px; }
@@ -1301,6 +1304,27 @@ function fishDistributionWithRecords(layer){
     layer
   ];
 }
+const m3DeforestationId='m3_deforestacion';
+const m3DeforestationFilter={year:''};
+const m3AnnualColors=['#ffdd81','#ffbd59','#ff9e48','#fb813b','#f36532','#df482e','#c93330','#a92138','#84173f','#5c1041'];
+function setM3DeforestationYear(year){
+  if(currentModule!=='3'||(year!==''&&!window.DEFORESTATION_M3_ANNUAL.years.includes(Number(year)))) return;
+  const mod=MODULES['3'];
+  const def=mod.layers.find(l=>l.id===m3DeforestationId);
+  const key='3:'+def.id;
+  const url='assets/tiles/m3_deforestacion/'+(year||'todos')+'.pmtiles';
+  if(def.rasterPmtiles!==url){
+    if(moduleLayers[key] && map.hasLayer(moduleLayers[key])) map.removeLayer(moduleLayers[key]);
+    def.rasterPmtiles=url;
+    delete moduleLayers[key];
+  }
+  m3DeforestationFilter.year=year;
+  def.on=true;
+  renderLayerList('3',mod);
+  updateStatusLayers();
+  renderMapLegend('3');
+  window.showM3DeforestationPanel?.();
+}
 const m7DeforestationId='m7_deforestacion_charagua';
 const m7DeforestationFilter={scope:'union',protection:'all',year:''};
 const m7DeforestationColors=['#fff4a3','#fede72','#fdb749','#fa8c33','#ee6427','#dc4126','#c5272e','#a6193a','#801340','#570f45'];
@@ -1456,7 +1480,7 @@ const MODULES = {
       {id:'zonificacion_sernap',name:'Zonificación SERNAP',group:'Gestión de áreas protegidas',color:'#8C6D4F',opacity:72,on:false,pmtiles:'assets/tiles/zonificacion_sernap_unificada.pmtiles',pmlayer:'zonificacion_sernap_unificada',maxDataZoom:12,bounds:[-69.36146640600813,-22.90434052111475,-57.4542023352749,-11.27832932031866],noDownload:true,swatch:'linear-gradient(90deg,#1B5E20,#A6D854,#F4D35E,#F39C34,#D9534F,#8E5AA9)'},
       {id:'ecoregiones',name:'Ecoregiones',                 color:'#56a800',opacity:15,on:false,pmtiles:ECOREGIONES_PMTILES_URL,pmlayer:'ecoregiones',maxDataZoom:12,bounds:[-69.64435362999996,-22.89806221899994,-57.45333544299996,-9.665009243999975],downloadUrl:'assets/downloads/ecoregiones.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'kba_bolabril_2024',name:'Key Biodiversity Areas',color:'#8a6f3e',opacity:15,on:false,pmtiles:KBA_PMTILES_URL,pmlayer:'kba_bolabril_2024',maxDataZoom:12,bounds:[-69.40180299999997,-22.90656832299993,-57.45443352799998,-9.670922873999928],downloadUrl:'assets/downloads/kba_bolabril_2024.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'deforestacion_2016_2023',name:'Deforestación 2016-2023',group:'Fuentes oficiales',color:'#e31a1c',opacity:100,on:false,rasterPmtiles:'assets/tiles/deforestacion_2016_2023.pmtiles',maxDataZoom:12,bounds:[-69.91981275060164,-22.875657283846408,-57.29586204901586,-9.585587371420294],attribution:'WWF Bolivia',swatch:'linear-gradient(90deg,#ffffcc 0%,#fed976 28%,#fd8d3c 55%,#e31a1c 78%,#800026 100%)'},
+      {id:m3DeforestationId,name:'Deforestación 2016–2025',group:'Fuentes oficiales',color:'#c93330',opacity:100,on:false,rasterPmtiles:'assets/tiles/m3_deforestacion/todos.pmtiles',maxDataZoom:12,bounds:[-70.1,-23,-57.1,-9.4],attribution:'SIMB',noDownload:true,swatch:'linear-gradient(90deg,#ffdd81,#fb813b,#c93330,#5c1041)'},
       {id:'persistencia_quemas_2016_2023',name:'Persistencia de quemas 2016-2023',group:'Fuentes oficiales',color:'#c62828',opacity:100,on:true,rasterPmtiles:'assets/tiles/persistencia_quemas_2016_2023.pmtiles',maxDataZoom:12,bounds:[-69.3994580663737,-22.3359741186952,-57.41449056973905,-11.282649125864243],attribution:'WWF Bolivia',swatch:'linear-gradient(90deg,#fff59d 0%,#ffb74d 32%,#ef5350 60%,#880e4f 85%,#4a148c 100%)',downloadUrl:'assets/downloads/Superficie_Quemas_AP_2016_2023.xlsx',downloadLabel:'Descargar tabla Excel'},
       {id:'mineria_ilegal',name:'Minería ilegal 2018-2025',group:'Fuentes oficiales',color:'#9c0027',opacity:78,on:false,bounds:[-68.926465,-18.391773,-60.727119,-9.737141],downloadUrl:'assets/downloads/mineria_ilegal_ap_todos.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'wms_amenaza_inundacion',name:'Amenaza de inundación',group:'SINACAR / INRA',color:'#2271ae',opacity:85,on:false,wmsLayer:'sinacar:layer_amenaza_de_inundacion_p5wxo',wms:INRA_WMS_URL,bounds:[-69.64493560791016,-22.898048400878906,-57.45443344116211,-9.653406143188477]},
@@ -1747,14 +1771,13 @@ const LAYER_METADATA = {
     ],
     links: [{label:'MapBiomas Bolivia', url:'https://bolivia.mapbiomas.org/'}]
   },
-  deforestacion_2016_2023: {
-    title: 'Deforestación 2016-2023',
+  [m3DeforestationId]: {
+    title: 'Deforestación de Bolivia 2016–2025',
     body: [
-      'Raster anual de deforestación con resolución espacial de 30 m.',
-      'Cada píxel representa el primer año de deforestación observado entre 2016 y 2023; cuando existen superposiciones se conserva el año más antiguo.',
-      'La visualización se sirve como PMTiles hasta el nivel de zoom 12.'
-    ],
-    note: 'Procesamiento propio a partir de las capas anuales de deforestación.'
+      'Fuente: Sistema de Información y Monitoreo de Bosques (SIMB). Para 2023 se utilizó la capa recuperada.',
+      'Elija un año para ver su huella nacional. En Todos los años, los píxeles con registros superpuestos conservan el primer año observado a la resolución de detalle. Al alejar el mapa, las manchas pequeñas se generalizan.',
+      'Las superficies nacionales y los datos por AP de 2023–2025 se calcularon sobre los polígonos anuales disueltos, en hectáreas y con proyección equivalente (EPSG:6933). La serie por AP de 2016–2022 procede de la tabla histórica por ecorregión.'
+    ]
   },
   persistencia_quemas_2016_2023: {
     title: 'Persistencia de quemas 2016-2023',
@@ -4114,7 +4137,9 @@ function createRasterPMTilesLayer(layerDef){
     console.warn('pmtiles raster no cargó');
     return L.layerGroup();
   }
-  const archive = createPMTilesArchive(layerDef.rasterPmtiles);
+  const archiveUrl=layerDef.id===m3DeforestationId && /^https?:$/.test(location.protocol)
+    ? new URL(layerDef.rasterPmtiles,document.baseURI).href : layerDef.rasterPmtiles;
+  const archive = createPMTilesArchive(archiveUrl);
   const layer = pmtiles.leafletRasterLayer(archive, {
     maxNativeZoom: layerDef.maxDataZoom || 12,
     maxZoom: 18,
@@ -4587,7 +4612,9 @@ function renderLayerList(modId, mod){
         <a class="download-layer-btn" href="${downloadUrl}" download title="${downloadTitle}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M5 20h14"/></svg>
         </a>` : '';
-    const yearControl=modId==='7'?m7YearControl(l.id):null;
+    const yearControl=l.id===m3DeforestationId
+      ? {filter:m3DeforestationFilter,years:window.DEFORESTATION_M3_ANNUAL.years,all:true}
+      : modId==='7'?m7YearControl(l.id):null;
     row.innerHTML=`
       <div class="layer-main">
         <span class="grip" title="Arrastra para reordenar">
@@ -4624,6 +4651,10 @@ function renderLayerList(modId, mod){
       const yearSelect=row.querySelector('.m7-layer-year-select');
       yearSelect.value=yearControl.filter.year;
       yearSelect.addEventListener('change',()=>{
+        if(l.id===m3DeforestationId){
+          setM3DeforestationYear(yearSelect.value);
+          return;
+        }
         const previous=Number(yearControl.filter.year)-1===Number(yearControl.filter.base);
         yearControl.filter.year=yearSelect.value;
         if(l.id===m7CoverId){
@@ -5243,6 +5274,10 @@ function fishRecordLegendItems(layerDef){
 }
 
 function layerLegendSpec(layerDef){
+  if(layerDef.id===m3DeforestationId){
+    const year=m3DeforestationFilter.year;
+    return {title:layerDef.name,items:m3AnnualColors.flatMap((c,i)=>!year||Number(year)===2016+i?[{c,l:String(2016+i),v:''}]:[])};
+  }
   if(layerDef.id===m7CoverId) return m7CoverLegend();
   if(layerDef.id===m7BurnsId) return m7BurnLegend();
   if(layerDef.id===m7DeforestationId) return {title:layerDef.name,items:m7DeforestationColors.flatMap((c,i)=>!m7DeforestationFilter.year||Number(m7DeforestationFilter.year)===2016+i?[{c,l:String(2016+i),v:''}]:[])};
@@ -5358,6 +5393,7 @@ function toggleLayer(layerId,rowEl){
     if(legend) legend.classList.remove('collapsed');
   }
   if(currentModule==='2'){ renderM2Stats(); renderM2Donut(); }
+  if(currentModule==='3'&&!isOn&&layerId===m3DeforestationId) window.showM3DeforestationPanel?.();
   if(currentModule==='7'&&!isOn&&m7ImpactTab(layerId)){
     window.selectM7Impact?.(m7ImpactTab(layerId),false);
   }
@@ -5645,7 +5681,7 @@ loadAllGeoData().then(()=>{
 });
 </script>
 <script src="assets/capas/m4_ap_filter_panel.js?v=charagua-ap"></script>
-<script src="assets/capas/m3_deforestation_panel.js"></script>
+<script src="assets/capas/m3_deforestation_panel.js?v=simb-2025"></script>
 <script src="assets/capas/m1_landcover_panel.js"></script>
 <script src="assets/capas/m6_nbi_panel.js"></script>
 <script src="assets/capas/ine_m8_config.js"></script>

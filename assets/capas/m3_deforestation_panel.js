@@ -1,7 +1,11 @@
 (function(){
-  const deforestation = window.DEFORESTATION_M3 || {years:[],rows:[]};
-  const deforestationYears = Array.isArray(deforestation.years) ? deforestation.years.map(Number) : [];
-  const deforestationRows = Array.isArray(deforestation.rows) ? deforestation.rows : [];
+  const annualData=window.DEFORESTATION_M3_ANNUAL;
+  const deforestationYears=annualData.years;
+  const nationalRows=annualData.national;
+  const deforestationRows=annualData.rows;
+  let areaScope='national';
+  function isNational(){return !selectedAPs.size && areaScope==='national';}
+  function indicatorYear(){return Number(m3DeforestationFilter.year)||deforestationYears.at(-1);}
   const burns = window.BURNS_M3 || {years:[],rows:[]};
   const burnsYears = Array.isArray(burns.years) ? burns.years.map(Number) : [];
   const burnsRows = Array.isArray(burns.rows) ? burns.rows : [];
@@ -28,7 +32,7 @@
     .trim()
     .replace(/^serrania del aguarague$/, 'aguarague');
 
-  const allEcoregions = [...new Set(deforestationRows.map(row=>row.ecoregion))]
+  const allEcoregions = [...new Set([...nationalRows,...deforestationRows].map(row=>row.ecoregion))]
     .sort((a,b)=>a.localeCompare(b,'es'));
 
   function selectedAPKeys(){
@@ -105,7 +109,7 @@
       const x=left+slot*index+(slot-barWidth)/2;
       const barHeight=(item.value/paddedMax)*chartHeight;
       const y=top+chartHeight-barHeight;
-      const latest=index===annualTotals.length-1;
+      const latest=theme==='deforestation'?item.year===indicatorYear():index===annualTotals.length-1;
       return `<g>
         <title>${item.year}: ${item.value.toLocaleString('es-BO',{maximumFractionDigits:2})} ha</title>
         <rect class="m3-chart-bar${latest?' latest':''}" x="${x}" y="${y}" width="${barWidth}" height="${Math.max(barHeight,.5)}" rx="3"></rect>
@@ -122,6 +126,7 @@
   }
 
   function deforestationRowsForSelectedAPs(){
+    if(isNational()) return nationalRows;
     if(selectedAPs.size===0) return deforestationRows;
     const selected=selectedAPKeys();
     return deforestationRows.filter(row=>selected.has(normalizeAP(row.name)));
@@ -141,9 +146,9 @@
   }
 
   function deforestationScopeLabel(rows){
-    const apCount=new Set(rows.map(row=>normalizeAP(row.name))).size;
+    const apCount=new Set(rows.map(row=>row.code).filter(Boolean)).size;
     const ecoCount=new Set(rows.map(row=>row.ecoregion)).size;
-    const apText=selectedAPs.size===0
+    const apText=isNational()?'Bolivia':selectedAPs.size===0
       ? `${apCount} áreas protegidas`
       : selectedAPs.size===1
       ? [...selectedAPs][0]
@@ -157,7 +162,7 @@
   }
 
   function ecoregionFilterHTML(apRows){
-    const latestYear=deforestationYears[deforestationYears.length-1];
+    const latestYear=indicatorYear();
     const options=allEcoregions.map(ecoregion=>{
       const active=selectedEcoregions.has(ecoregion);
       const latestValue=sumDeforestationYear(apRows.filter(row=>row.ecoregion===ecoregion),latestYear);
@@ -183,10 +188,11 @@
     const title=document.getElementById('rightTitle');
     const sub=document.getElementById('rightSub');
     if(!title||!sub) return;
-    if(selectedAPs.size===0) title.textContent='Deforestación en APs';
+    if(isNational()) title.textContent='Deforestación en Bolivia';
+    else if(selectedAPs.size===0) title.textContent='Deforestación en APs';
     else if(selectedAPs.size===1) title.textContent=[...selectedAPs][0];
     else title.textContent=`${selectedAPs.size} áreas protegidas`;
-    sub.textContent=`2016–2023 · ${deforestationScopeLabel(rows)}`;
+    sub.textContent=`2016–2025 · ${deforestationScopeLabel(rows)}`;
   }
 
   function renderDeforestationPanel(){
@@ -194,9 +200,9 @@
     const apRows=deforestationRowsForSelectedAPs();
     const annualTotals=deforestationYears.map(year=>({year,value:sumDeforestationYear(rows,year)}));
     const cumulative=annualTotals.reduce((sum,item)=>sum+item.value,0);
-    const latest=annualTotals[annualTotals.length-1] || {year:'',value:0};
+    const latest=annualTotals.find(item=>item.year===indicatorYear());
     const average=deforestationYears.length?cumulative/deforestationYears.length:0;
-    const apCount=new Set(rows.map(row=>normalizeAP(row.name))).size;
+    const apCount=new Set(rows.map(row=>row.code).filter(Boolean)).size;
     const ecoCount=new Set(rows.map(row=>row.ecoregion)).size;
     const clearAP=selectedAPs.size
       ? ` · <a href="#" id="m3ClearAPFilter" style="color:var(--accent)">limpiar AP</a>`
@@ -205,16 +211,32 @@
     grid.classList.remove('m3-three-kpis');
     breakdownCard.style.display='';
     grid.innerHTML=`
-      <div class="kpi"><div class="lbl">Deforestación acumulada</div><div class="val">${formatSurfaceHTML(cumulative)}</div><div class="trend">2016–2023${clearAP}</div></div>
-      <div class="kpi"><div class="lbl">Deforestación ${latest.year}</div><div class="val">${formatSurfaceHTML(latest.value)}</div><div class="trend">Último año disponible</div></div>
+      <div class="kpi"><div class="lbl">Suma de superficies anuales</div><div class="val">${formatSurfaceHTML(cumulative)}</div><div class="trend">2016–2025${clearAP}</div></div>
+      <div class="kpi"><div class="lbl">Deforestación ${latest.year}</div><div class="val">${formatSurfaceHTML(latest.value)}</div><div class="trend">${latest.value.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})} ha · ${m3DeforestationFilter.year?'Año seleccionado':'Último año disponible'}</div></div>
       <div class="kpi"><div class="lbl">Promedio anual</div><div class="val">${formatSurfaceHTML(average)}</div><div class="trend">Superficie por año</div></div>
-      <div class="kpi"><div class="lbl">Cobertura del filtro</div><div class="val">${apCount}<span class="unit">AP</span></div><div class="trend">${ecoCount} ${ecoCount===1?'ecorregión':'ecorregiones'}</div></div>
+      <div class="kpi"><div class="lbl">Cobertura del filtro</div><div class="val">${isNational()?'Bolivia':apCount+'<span class="unit">AP</span>'}</div><div class="trend">${ecoCount} ${ecoCount===1?'ecorregión':'ecorregiones'}</div></div>
     `;
     donutCard.innerHTML=`
+      <div class="m3-def-controls">
+        <label>Año del mapa<select id="m3DefYear">
+          <option value="">Todos los años</option>
+          ${[...deforestationYears].reverse().map(year=>`<option value="${year}">${year}</option>`).join('')}
+        </select></label>
+        <label>Ámbito de las cifras<select id="m3DefScope" ${selectedAPs.size?'disabled':''}>
+          ${selectedAPs.size?'<option value="selected">Áreas protegidas seleccionadas</option>':
+            '<option value="national">Bolivia</option><option value="aps">Todas las áreas protegidas</option>'}
+        </select></label>
+      </div>
       <h4>Evolución anual <span class="mono" style="color:var(--text-dim);font-size:10px">superficie (ha)</span></h4>
       ${annualChartHTML(annualTotals,'Evolución anual de la superficie deforestada en hectáreas')}
-      <div class="m3-panel-note">${deforestationScopeLabel(rows)}. Datos agregados por año sin porcentajes.</div>
+      <div class="m3-panel-note">${deforestationScopeLabel(rows)}. Los filtros de AP y ecorregión delimitan las cifras. El mapa muestra la deforestación de Bolivia.${isNational()?'':' Cada AP se contabiliza por separado.'}</div>
     `;
+    const yearSelect=donutCard.querySelector('#m3DefYear');
+    yearSelect.value=m3DeforestationFilter.year;
+    yearSelect.onchange=()=>setM3DeforestationYear(yearSelect.value);
+    const scopeSelect=donutCard.querySelector('#m3DefScope');
+    scopeSelect.value=selectedAPs.size?'selected':areaScope;
+    scopeSelect.onchange=()=>{areaScope=scopeSelect.value;renderM3DataPanel();};
     breakdownCard.innerHTML=ecoregionFilterHTML(apRows);
     breakdownCard.querySelectorAll('[data-ecoregion]').forEach(button=>{
       button.addEventListener('click',()=>{
@@ -474,6 +496,7 @@
     }
   }
 
+  window.showM3DeforestationPanel=()=>{activeThreatPanel='deforestation';renderM3DataPanel();};
   window.renderM3DataPanel=renderM3DataPanel;
   renderModule=function(modId){
     if(modId!=='3') restoreDefaultCards();
