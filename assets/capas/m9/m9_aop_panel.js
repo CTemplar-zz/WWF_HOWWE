@@ -28,7 +28,7 @@
       'El campo de área protegida fue recalculado mediante intersección espacial en ArcGIS Pro.'
     ]};
   });
-  LAYER_METADATA.m9_limites_aps={title:'Límites de áreas protegidas',body:['Límites SERNAP utilizados para recortar y asignar todas las capas del módulo M9.']};
+  LAYER_METADATA.m9_limites_aps={title:'Límites de áreas protegidas',body:['Fuente: SERNAP - AIOC Charagua Iyambae.']};
 
   const num=value=>Number.isFinite(Number(value))?Number(value):0;
   const norm=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();

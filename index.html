@@ -14,7 +14,7 @@
 <script src="assets/capas/arcgis_basemap_config.js"></script>
 <script src="assets/capas/geo_limite.js"></script>
 <script src="assets/capas/geo_departamentos.js"></script>
-<script src="assets/capas/geo_apn.js"></script>
+<script src="assets/capas/geo_apn.js?v=20261210"></script>
 <script src="assets/capas/geo_aps_todos_niveles.js"></script>
 <script src="assets/capas/geo_aps_propuestas.js"></script>
 <script src="assets/capas/geo_jaguar.js"></script>
@@ -1377,7 +1377,7 @@ const MODULES = {
     layers:[
       {id:'departamentos',name:'Departamentos de Bolivia', color:'#000000',opacity:100,on:true},
       {id:'limites_municipales',name:'Límites municipales',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.64524603576484,-22.906568378770086,-57.454433527709995,-9.669633002177594],noDownload:true},
-      {id:'apn',   name:'Áreas Protegidas (33 polígonos)',  color:'#2c8a4d',opacity:100,on:true},
+      {id:'apn',   name:'Áreas Protegidas (28 áreas)',  color:'#2c8a4d',opacity:100,on:true},
       {id:'aps_todos_niveles',name:'Áreas protegidas por jurisdicción (184 polígonos)',color:'#1f6b3a',opacity:55,on:false,swatch:'linear-gradient(90deg,#1f6b3a 0 33%,#d28e2c 33% 66%,#2c7da0 66% 100%)',downloadUrl:'assets/capas/AreasProtegidas_TodosNiveles.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:'aps_propuestas',name:'Áreas protegidas propuestas (6 polígonos)',color:'#8a5a9e',opacity:40,on:false,downloadUrl:'assets/capas/AreasProtegidas_Propuestas.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:'limite',name:'Límite Bolivia',                    color:'#6a6a6a',opacity:80,on:true},
@@ -1580,7 +1580,7 @@ const MODULES = {
   '7': { title:'AIOC Charagua Iyambae', sub:'Zonas territoriales, áreas protegidas y límites departamentales', color:'#8a6f3e',
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M3 6.5 9 4l6 2.5 6-2.5v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg>',
     layers:[
-      {id:'m7_limites_aps',name:'Límites de áreas protegidas',color:'#1e664e',opacity:100,on:true,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=ap-filter',bounds:[-63.5,-20.55,-57.6,-17.8],downloadUrl:'assets/capas/m7_limites_aps.geojson',downloadLabel:'Descargar GeoJSON'},
+      {id:'m7_limites_aps',name:'Límites de áreas protegidas',color:'#1e664e',opacity:100,on:true,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=20261210',bounds:[-63.5,-20.55,-57.6,-17.8],downloadUrl:'assets/capas/m7_limites_aps.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:m7DeforestationId,name:'Deforestación 2016–2025',group:'Deforestación',color:'#dc4126',opacity:100,on:true,pmtiles:'assets/tiles/m7_deforestacion_charagua.pmtiles',maxDataZoom:12,bounds:[-63.479719,-20.4629915,-57.6985212,-17.8999771],swatch:'linear-gradient(90deg,#fff4a3,#fa8c33,#c5272e,#570f45)',downloadUrl:'assets/downloads/Deforestacion_Charagua_2016_2025_capas.zip',downloadLabel:'Descargar capas en shapefile'},
       {id:m7BurnsId,name:'Quemas 2015–2025',group:'Quemas',color:'#8d1f46',opacity:100,on:false,bounds:window.M7_BURNS?.bounds,swatch:'linear-gradient(90deg,#8d1f46 0 33%,#f27c24 33% 66%,#737280 66%)',downloadUrl:'assets/downloads/Quemas_Charagua_2015_2025_SIG.zip',downloadLabel:'Descargar capas de quemas'},
       {id:'tcos',name:'TCOs',color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1612,7 +1612,7 @@ const MODULES = {
       {id:'presion_contaminacion_agua',name:'Contaminación y extracción de agua',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_contaminacion_agua.geojson',downloadUrl:'assets/downloads/presion_contaminacion_agua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_pesca',name:'Pesca',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_pesca.geojson',downloadUrl:'assets/downloads/presion_pesca.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_deforestacion',name:'Deforestación',group:'Presiones Antropicas',color:'#6f8b2d',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_deforestacion.pmtiles',maxDataZoom:12},
-      {id:'m7_areas_protegidas',name:'Áreas Protegidas',color:'#2c8a4d',opacity:55,on:false,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=ap-filter',noDownload:true},
+      {id:'m7_areas_protegidas',name:'Áreas Protegidas',color:'#2c8a4d',opacity:55,on:false,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=20261210',noDownload:true},
       {id:'departamentos',name:'Departamentos de Bolivia',color:'#000000',opacity:100,on:true},
     ],
     legend:{title:'Zonas AIOC Charagua Iyambae',ind:'M7',items:[
@@ -1658,7 +1658,7 @@ const MODULES = {
       {id:'m9_lineas_at',name:'Líneas de Alta Tensión',group:'Infraestructura energética',color:'#dad4fc',opacity:100,on:false,geojsonUrl:'assets/capas/m9/lineas_at.geojson',noDownload:true},
       {id:'m9_plantas',name:'Plantas de generación eléctrica',group:'Infraestructura energética',color:'#bafcc9',opacity:100,on:false,geojsonUrl:'assets/capas/m9/plantas.geojson',noDownload:true},
       {id:'m9_represas',name:'Represas',group:'Infraestructura energética',color:'#e3fcbd',opacity:100,on:false,geojsonUrl:'assets/capas/m9/represas.geojson',noDownload:true},
-      {id:'m9_limites_aps',name:'Límites de áreas protegidas · siempre visible',group:'Marco espacial',color:'#2c8a4d',swatch:'linear-gradient(90deg,#1f6b3a,#4ec97a,#9ec979,#7fa860,#b06e3a)',opacity:100,on:true,locked:true,geojsonUrl:'assets/capas/m9/limites_aps.geojson',bounds:[-69.65,-22.91,-57.45,-9.66],noDownload:true},
+      {id:'m9_limites_aps',name:'Límites de áreas protegidas · siempre visible',group:'Marco espacial',color:'#2c8a4d',swatch:'linear-gradient(90deg,#1f6b3a,#4ec97a,#9ec979,#7fa860,#b06e3a)',opacity:100,on:true,locked:true,geojsonUrl:'assets/capas/m9/limites_aps.geojson?v=20261210',bounds:[-69.65,-22.91,-57.45,-9.66],noDownload:true},
     ],
     legend:{title:'Áreas, Obras y Proyectos',ind:'M9',items:[
       {c:'#70a800',l:'Límite de área protegida',v:'Sin relleno'},
@@ -1723,8 +1723,9 @@ const LAYER_METADATA = {
   },
   m7_limites_aps: {
     title:'Límites de áreas protegidas de Charagua',
-    body:['Perímetros de las seis áreas protegidas de Charagua extraídos de la capa Areas_Protegidas del mapa activo de ArcGIS Pro.']
+    body:['Fuente: SERNAP - AIOC Charagua Iyambae.','Perímetros de las seis áreas protegidas de Charagua extraídos de la capa Areas_Protegidas del mapa activo de ArcGIS Pro.']
   },
+  m7_areas_protegidas: {title:'Áreas protegidas de Charagua',body:['Fuente: SERNAP - AIOC Charagua Iyambae.']},
   [m7DeforestationId]: {
     title:'Deforestación de Charagua 2016–2025',
     body:[
@@ -1748,14 +1749,7 @@ const LAYER_METADATA = {
       'Fuente por confirmar con el archivo oficial usado en el proyecto.'
     ]
   },
-  apn: {
-    title: 'Áreas protegidas',
-    body: [
-      'Fecha de creación: 09 de diciembre de 2025.',
-      'Cita obligatoria: SDSN Bolivia (2025). Áreas protegidas Bolivia 2025 [Archivo shapefile]. https://sdsnbolivia.org/datos-espaciales/'
-    ],
-    links: [{label:'SDSN Bolivia - datos espaciales', url:'https://sdsnbolivia.org/datos-espaciales/'}]
-  },
+  apn: {title:'Áreas protegidas',body:['Fuente: SERNAP - AIOC Charagua Iyambae.']},
   zonificacion_sernap: {
     title: 'Zonificación SERNAP unificada',
     body: [
@@ -5698,7 +5692,7 @@ loadAllGeoData().then(()=>{
 <script src="assets/capas/ine_m8_config.js"></script>
 <script src="assets/capas/m8_ine_panel.js?v=20260925-cuencas-ap"></script>
 <script src="assets/capas/m9/m9_aop_data.js?v=20260904c"></script>
-<script src="assets/capas/m9/m9_aop_panel.js?v=20260904c"></script>
+<script src="assets/capas/m9/m9_aop_panel.js?v=20261210"></script>
 <script src="assets/capas/m7_deforestacion_panel.js?v=charagua-ap"></script>
 <script src="assets/capas/m7_cobertura_panel.js?v=charagua-ap"></script>
 <script src="assets/capas/m7_quemas_panel.js?v=persistencia"></script>
