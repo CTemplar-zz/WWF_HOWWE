@@ -1376,7 +1376,7 @@ const MODULES = {
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M12 2 4 7v10l8 5 8-5V7z"/><path d="m4 7 8 5 8-5M12 12v10"/></svg>',
     layers:[
       {id:'departamentos',name:'Departamentos de Bolivia', color:'#000000',opacity:100,on:true},
-      {id:'limites_municipales',name:'Límites municipales',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.64524603576484,-22.906568378770086,-57.454433527709995,-9.669633002177594],noDownload:true},
+      {id:'limites_municipales',name:'Límites municipales',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales_sunit_2024.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.644825384,-22.906568082,-57.454432814,-9.669631135],downloadUrl:'assets/downloads/limites_municipales_sunit_2024.zip',downloadLabel:'Descargar shapefile municipal (ZIP)'},
       {id:'apn',   name:'Áreas Protegidas (28 áreas)',  color:'#2c8a4d',opacity:100,on:true},
       {id:'aps_todos_niveles',name:'Áreas protegidas por jurisdicción (184 polígonos)',color:'#1f6b3a',opacity:55,on:false,swatch:'linear-gradient(90deg,#1f6b3a 0 33%,#d28e2c 33% 66%,#2c7da0 66% 100%)',downloadUrl:'assets/capas/AreasProtegidas_TodosNiveles.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:'aps_propuestas',name:'Áreas protegidas propuestas (6 polígonos)',color:'#8a5a9e',opacity:40,on:false,downloadUrl:'assets/capas/AreasProtegidas_Propuestas.geojson',downloadLabel:'Descargar GeoJSON'},
@@ -1633,7 +1633,7 @@ const MODULES = {
     icon:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M4 20h16M6 20V9l6-5 6 5v11M9 13h2v2H9zM13 13h2v2h-2zM9 17h2v3H9zM13 17h2v3h-2z"/></svg>',
     layers:[
       {id:'departamentos',name:'Departamentos de Bolivia',group:'Marco espacial',color:'#000000',opacity:100,on:true},
-      {id:'limites_municipales',name:'Límites municipales',group:'Marco espacial',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.64524603576484,-22.906568378770086,-57.454433527709995,-9.669633002177594],noDownload:true},
+      {id:'limites_municipales',name:'Límites municipales',group:'Marco espacial',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales_sunit_2024.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.644825384,-22.906568082,-57.454432814,-9.669631135],downloadUrl:'assets/downloads/limites_municipales_sunit_2024.zip',downloadLabel:'Descargar shapefile municipal (ZIP)'},
       {id:'apn',name:'Áreas Protegidas · población 2024',group:'Marco espacial',color:'linear-gradient(90deg,#fff2b2,#f2a45d,#c62828)',opacity:100,on:true,populationChoropleth:true},
       {id:'ine_cuencas_n3',name:'Cuencas Hidrográficas (Nivel 3)',group:'Marco espacial',color:'#8fc4e8',opacity:60,on:true,geojsonUrl:'assets/capas/cuencas_nivel3_ine.geojson',noDownload:true},
       {id:'ine_comunidades_m8',name:'Comunidades y centros urbanos INE',group:'Censo 2024',color:'#5b6fb3',opacity:95,on:true,geojsonUrl:'assets/capas/ine_comunidades_m8.geojson'},
@@ -1701,6 +1701,7 @@ Object.values(MODULES).forEach(mod => {
   });
 });
 const LAYER_METADATA = {
+  limites_municipales: {title:'Límites municipales de Bolivia',body:['Fuente: Unidad Técnica Nacional de Información de la Tierra (SUNIT), 2024.']},
   [m7CoverId]: {
     title:'Cobertura MapBiomas de Charagua',
     body:[
