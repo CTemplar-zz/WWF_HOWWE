@@ -1193,12 +1193,11 @@ const INRA_WMS_URL = 'https://geoserver.inra.gob.bo/geoserver/sinacar/wms';
 const MAPBIOMAS_LEGEND = [
   {c:'#1f8d49',l:'Bosque',v:'3'},
   {c:'#7dc975',l:'Bosque abierto',v:'4'},
-  {c:'#026975',l:'Bosque inundable',v:'6'},
+  {c:'#007785',l:'Bosque inundable',v:'6'},
   {c:'#519799',l:'Herbazal/arbustal inundable',v:'11'},
   {c:'#d6bc74',l:'Herbazal/arbustal',v:'12'},
   {c:'#d89f5c',l:'Otra formación natural no forestal',v:'13'},
   {c:'#edde8e',l:'Pastura',v:'15'},
-  {c:'#e974ed',l:'Agricultura',v:'18'},
   {c:'#ffefc3',l:'Mosaico de usos',v:'21'},
   {c:'#ffa07a',l:'Playa, duna y banco de arena',v:'23'},
   {c:'#d4271e',l:'Infraestructura urbana',v:'24'},
@@ -1210,12 +1209,16 @@ const MAPBIOMAS_LEGEND = [
   {c:'#2532e4',l:'Río, lago',v:'33'},
   {c:'#93dfe6',l:'Glaciar',v:'34'},
   {c:'#f5b3c8',l:'Soya (beta)',v:'39'},
+  {c:'#c71585',l:'Arroz inundado (beta)',v:'40'},
   {c:'#f5d5d5',l:'Salar',v:'61'},
+  {c:'#c7e0ab',l:'Estepa (beta)',v:'63'},
   {c:'#a89358',l:'Matorral',v:'66'},
   {c:'#e97a7a',l:'Otra área natural sin vegetación',v:'68'},
   {c:'#c1799c',l:'Otros cultivos',v:'72'},
-  {c:'#c8c099',l:'Pajonal y arbustal andino',v:'81'},
-  {c:'#66b2a3',l:'Pajonal y arbustal andino inundable',v:'82'}
+  {c:'#86b074',l:'Arbustal abierto (beta)',v:'77'},
+  {c:'#dfeb62',l:'Pajonal y arbustal andino',v:'81'},
+  {c:'#66b2a3',l:'Pajonal y arbustal andino inundable',v:'82'},
+  {c:'#d98a45',l:'Superficie rocosa',v:'92'}
 ];
 const MAPBIOMAS_BY_RGB = MAPBIOMAS_LEGEND.reduce((acc,item)=>{
   const hex=item.c.replace('#','').toLowerCase();
@@ -1292,7 +1295,7 @@ function fishRecordLayer(id, name, filter, group){
     color:'#0f766e',
     opacity:100,
     on:false,
-    noDownload:true,
+    downloadLabel:'Descargar registros (GeoJSON)',
     recordLayer:true,
     ...filter
   };
@@ -1378,15 +1381,13 @@ const MODULES = {
       {id:'departamentos',name:'Departamentos de Bolivia', color:'#000000',opacity:100,on:true},
       {id:'limites_municipales',name:'Límites municipales',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales_sunit_2024.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.644825384,-22.906568082,-57.454432814,-9.669631135],downloadUrl:'assets/downloads/limites_municipales_sunit_2024.zip',downloadLabel:'Descargar shapefile municipal (ZIP)'},
       {id:'apn',   name:'Áreas Protegidas (28 áreas)',  color:'#2c8a4d',opacity:100,on:true},
-      {id:'aps_todos_niveles',name:'Áreas protegidas por jurisdicción (184 polígonos)',color:'#1f6b3a',opacity:55,on:false,swatch:'linear-gradient(90deg,#1f6b3a 0 33%,#d28e2c 33% 66%,#2c7da0 66% 100%)',downloadUrl:'assets/capas/AreasProtegidas_TodosNiveles.geojson',downloadLabel:'Descargar GeoJSON'},
-      {id:'aps_propuestas',name:'Áreas protegidas propuestas (6 polígonos)',color:'#8a5a9e',opacity:40,on:false,downloadUrl:'assets/capas/AreasProtegidas_Propuestas.geojson',downloadLabel:'Descargar GeoJSON'},
       {id:'limite',name:'Límite Bolivia',                    color:'#6a6a6a',opacity:80,on:true},
       {id:'ecoregiones',name:'Ecoregiones',                   color:'#56a800',opacity:15,on:false,pmtiles:ECOREGIONES_PMTILES_URL,pmlayer:'ecoregiones',maxDataZoom:12,bounds:[-69.64435362999996,-22.89806221899994,-57.45333544299996,-9.665009243999975],downloadUrl:'assets/downloads/ecoregiones.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'kba_bolabril_2024',name:'Key Biodiversity Areas',  color:'#8a6f3e',opacity:15,on:false,pmtiles:KBA_PMTILES_URL,pmlayer:'kba_bolabril_2024',maxDataZoom:12,bounds:[-69.40180299999997,-22.90656832299993,-57.45443352799998,-9.670922873999928],downloadUrl:'assets/downloads/kba_bolabril_2024.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'tcos',  name:'TCOs',                               color:'#a87000',opacity:60,on:false,geojsonUrl:'assets/capas/TCOs.geojson',bounds:[-69.56782221499998,-20.96026439036899,-59.73598272199996,-10.900932527649083],downloadUrl:'assets/downloads/tcos.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'cobertura_mapbiomas_2024',name:'Cobertura MapBiomas 2024', color:'#1f8d49',opacity:85,on:false, rasterPmtiles:'assets/tiles/cobertura_mapbiomas_2024.pmtiles', maxDataZoom:11, bounds:[-70.37258205346872,-23.515289023925128,-56.265887989297816,-8.701980157265806], downloadUrl:'assets/downloads/cobertura_mapbiomas_2024.tif', downloadLabel:'Descargar TIFF', swatch:'linear-gradient(90deg,#1f8d49 0%,#d6bc74 32%,#ffefc3 55%,#d4271e 74%,#2532e4 100%)'},
+      {id:'cobertura_mapbiomas_2025',name:'Cobertura MapBiomas 2025', color:'#1f8d49',opacity:85,on:false, rasterPmtiles:'assets/tiles/cobertura_mapbiomas_2025.pmtiles', maxDataZoom:11, bounds:[-69.361707864,-22.904344799,-57.454089616,-11.278078898], downloadUrl:'assets/downloads/cobertura_mapbiomas_2025.tif', downloadLabel:'Descargar TIFF', swatch:'linear-gradient(90deg,#1f8d49 0%,#d6bc74 32%,#ffefc3 55%,#d4271e 74%,#2532e4 100%)'},
     ],
-    legend:{title:'Cobertura MapBiomas 2024',ind:'M1',items:[
+    legend:{title:'Cobertura MapBiomas 2025',ind:'M1',items:[
       ...MAPBIOMAS_LEGEND,
       {c:'#2c8a4d',l:'Área protegida',v:''},
       {c:'#000000',l:'Departamentos de Bolivia',v:''},
@@ -1701,6 +1702,15 @@ Object.values(MODULES).forEach(mod => {
   });
 });
 const LAYER_METADATA = {
+  ecoregiones: {
+    title:'Ecoregiones de Bolivia',
+    body:['“Biodiversidad: La riqueza de Bolivia. Estado de conocimiento y conservación.” Ministerio de Desarrollo Sostenible. Ibisch P.L. & G. Mérida (eds.) (2003). Fundación Amigos de la Naturaleza, 2003.']
+  },
+  kba_bolabril_2024: {
+    title:'Áreas Clave para la Biodiversidad',
+    body:['Referencia: World Database of Key Biodiversity Areas (WDKBA), mantenida por BirdLife International en nombre de la KBA Partnership.'],
+    links:[{label:'Key Biodiversity Areas',url:'https://www.keybiodiversityareas.org/'}]
+  },
   limites_municipales: {title:'Límites municipales de Bolivia',body:['Fuente: Unidad Técnica Nacional de Información de la Tierra (SUNIT), 2024.']},
   [m7CoverId]: {
     title:'Cobertura MapBiomas de Charagua',
@@ -1761,17 +1771,18 @@ const LAYER_METADATA = {
   tcos: {
     title: 'TCOs',
     body: [
-      'Territorios Comunitarios de Origen incorporados desde la capa TCOs activa en ArcGIS Pro.',
-      'Simbologia por estado: Demandado y Titulada.'
-    ]
+      'Fuente: MapBiomas Bolivia.',
+      'Simbología por estado: Demandado y Titulada.'
+    ],
+    links:[{label:'Capas de MapBiomas Bolivia',url:'https://bolivia.mapbiomas.org/downloads/novo-material/'}]
   },
-  cobertura_mapbiomas_2024: {
-    title: 'Cobertura MapBiomas 2024',
+  cobertura_mapbiomas_2025: {
+    title: 'Cobertura MapBiomas 2025',
     body: [
-      'MapBiomas - Colección 3 de la Serie Anual 2024 de Mapas de Cobertura y Uso del Suelo de Bolivia.',
+      'Fuente: MapBiomas Bolivia, Cobertura del suelo Collection 4, 2025. El TIFF suministrado contiene cobertura dentro de su máscara de áreas protegidas.',
       'La descarga de esta capa corresponde al archivo TIFF original.'
     ],
-    links: [{label:'MapBiomas Bolivia', url:'https://bolivia.mapbiomas.org/'}]
+    links: [{label:'Leyenda oficial de la Colección 4', url:'https://bolivia.mapbiomas.org/wp-content/uploads/sites/5/2026/09/Leyenda_Code_Bolivia_Col4.pdf'}]
   },
   [m3DeforestationId]: {
     title: 'Deforestación de Bolivia 2016–2025',
@@ -4145,7 +4156,7 @@ function createRasterPMTilesLayer(layerDef){
     opacity: (layerDef.opacity ?? 100) / 100,
     attribution: layerDef.attribution || 'Geoportal WWF Bolivia'
   });
-  if(layerDef.id === 'cobertura_mapbiomas_2024'){
+  if(layerDef.id === 'cobertura_mapbiomas_2025'){
     const canvas = document.createElement('canvas');
     canvas.width = 1;
     canvas.height = 1;
@@ -4190,7 +4201,7 @@ function createRasterPMTilesLayer(layerDef){
         if(!cls) return;
         L.popup({maxWidth:260})
           .setLatLng(e.latlng)
-          .setContent(`<div class="feature-popup"><h5>Cobertura MapBiomas 2024</h5><table>
+          .setContent(`<div class="feature-popup"><h5>Cobertura MapBiomas 2025</h5><table>
             <tr><td>Tipo de cobertura</td><td><b>${cls.label}</b></td></tr>
           </table></div>`)
           .openOn(layer._map);
@@ -4605,7 +4616,7 @@ function renderLayerList(modId, mod){
       ? 'background:linear-gradient(90deg,#e8f4ff 0%,#7fb5e0 50%,#0d4577 100%)'
       : `background:${l.color}`;
     const showDownload = !l.wms && !l.noDownload;
-    const downloadUrl = l.downloadUrl || `assets/downloads/${l.id}.zip`;
+    const downloadUrl = l.recordLayer?'#':l.downloadUrl || `assets/downloads/${l.id}.zip`;
     const downloadTitle = l.downloadLabel || 'Descargar shapefile ZIP';
     const downloadButton = showDownload ? `
         <a class="download-layer-btn" href="${downloadUrl}" download title="${downloadTitle}">
@@ -4690,7 +4701,23 @@ function renderLayerList(modId, mod){
       openMetadata(l);
     });
     const downloadBtn=row.querySelector('.download-layer-btn');
-    if(downloadBtn) downloadBtn.addEventListener('click',e=>e.stopPropagation());
+    if(downloadBtn) downloadBtn.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(!l.recordLayer) return;
+      e.preventDefault();
+      const source=geoData.registros_peces_m2;
+      if(!source) return;
+      const collection={
+        type:'FeatureCollection',
+        features:source.features.filter(feature=>fishRecordMatchesLayer(feature,l))
+      };
+      const url=URL.createObjectURL(new Blob([JSON.stringify(collection)],{type:'application/geo+json'}));
+      const link=document.createElement('a');
+      link.href=url;
+      link.download=l.id+'.geojson';
+      link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);
+    });
 
     // Input del slider
     const rangeInput=row.querySelector('input[type=range]');
@@ -5174,7 +5201,7 @@ const ACTIVE_LAYER_LEGENDS={
     {c:'#005ce6',l:'Arroyo',v:''},
   ]},
   bofedales_ap:{title:'Bofedales',items:[{c:'#1F6B3A',l:'Bofedales y bofedales altoandinos',v:''}]},
-  cobertura_mapbiomas_2024:{title:'Cobertura MapBiomas 2024',items:MAPBIOMAS_LEGEND},
+  cobertura_mapbiomas_2025:{title:'Cobertura MapBiomas 2025',items:MAPBIOMAS_LEGEND},
   cuencas:{title:'Cuencas (balance hidrico)',items:[{c:'#003f73',l:'Borde de cuenca',v:''}]},
   cuencas_n8:{title:'Sub-cuencas HydroBASINS nivel 8',items:[{c:'#003f73',l:'Borde de sub-cuenca',v:''}]},
   cuencas_n9:{title:'Sub-cuencas HydroBASINS nivel 9',items:[{c:'#003f73',l:'Borde de sub-cuenca',v:''}]},
