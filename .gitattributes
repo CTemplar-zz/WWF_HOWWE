@@ -1,1 +1,2 @@
 assets/downloads/*.tif filter=lfs diff=lfs merge=lfs -text
+assets/downloads/cobertura_mapbiomas_2025.tif -filter -diff -merge -text
