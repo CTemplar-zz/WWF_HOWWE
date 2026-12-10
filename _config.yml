@@ -1,0 +1,4 @@
+exclude:
+  - assets/tiles/limites_municipales.pmtiles
+  - assets/tiles/deforestacion_2016_2023.pmtiles
+  - assets/tiles/persistencia_quemas_2016_2023.pmtiles
