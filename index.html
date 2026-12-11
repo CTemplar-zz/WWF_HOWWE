@@ -1485,9 +1485,6 @@ const MODULES = {
     layers:[
       {id:'departamentos',name:'Departamentos de Bolivia',color:'#000000',opacity:100,on:true},
       {id:'apn',      name:'Áreas Protegidas',             color:'#2c8a4d',opacity:100,on:true},
-      {id:'zonificacion_sernap',name:'Zonificación SERNAP',group:'Gestión de áreas protegidas',color:'#8C6D4F',opacity:72,on:false,pmtiles:'assets/tiles/zonificacion_sernap_unificada.pmtiles',pmlayer:'zonificacion_sernap_unificada',maxDataZoom:12,bounds:[-69.36146640600813,-22.90434052111475,-57.4542023352749,-11.27832932031866],noDownload:true,swatch:'linear-gradient(90deg,#1B5E20,#A6D854,#F4D35E,#F39C34,#D9534F,#8E5AA9)'},
-      {id:'ecoregiones',name:'Ecoregiones',                 color:'#56a800',opacity:15,on:false,pmtiles:ECOREGIONES_PMTILES_URL,pmlayer:'ecoregiones',maxDataZoom:12,bounds:[-69.64435362999996,-22.89806221899994,-57.45333544299996,-9.665009243999975],downloadUrl:'assets/downloads/ecoregiones.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'kba_bolabril_2024',name:'Key Biodiversity Areas',color:'#8a6f3e',opacity:15,on:false,pmtiles:KBA_PMTILES_URL,pmlayer:'kba_bolabril_2024',maxDataZoom:12,bounds:[-69.40180299999997,-22.90656832299993,-57.45443352799998,-9.670922873999928],downloadUrl:'assets/downloads/kba_bolabril_2024.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:m3DeforestationId,name:'Deforestación 2016–2025',group:'Fuentes oficiales',color:'#c93330',opacity:100,on:false,rasterPmtiles:'assets/tiles/m3_deforestacion/todos.pmtiles',maxDataZoom:12,bounds:[-70.1,-23,-57.1,-9.4],attribution:'SIMB',noDownload:true,swatch:'linear-gradient(90deg,#ffdd81,#fb813b,#c93330,#5c1041)'},
       {id:m3BurnId,name:'Quemas e incendios 2016–2024',group:'Fuentes oficiales',color:'#ef5643',opacity:100,on:true,rasterPmtiles:'assets/tiles/m3_quemas/todos.pmtiles',maxDataZoom:12,bounds:[-70.1,-23,-57.1,-9.4],swatch:'linear-gradient(90deg,#fff59d,#ef5643,#4a148c)',downloadUrl:'assets/downloads/Quemas_AP_2016_2024.xlsx',downloadLabel:'Descargar tabla Excel'},
       {id:'mineria_ilegal',name:'Minería ilegal 2018-2025',group:'Fuentes oficiales',color:'#9c0027',opacity:78,on:false,bounds:[-68.926465,-18.391773,-60.727119,-9.737141],downloadUrl:'assets/downloads/mineria_ilegal_ap_todos.zip',downloadLabel:'Descargar shapefile ZIP'},
@@ -1786,26 +1783,19 @@ const LAYER_METADATA = {
   },
   [m3DeforestationId]: {
     title: 'Deforestación de Bolivia 2016–2025',
-    body: [
-      'Fuente: Sistema de Información y Monitoreo de Bosques (SIMB). Para 2023 se utilizó la capa recuperada.',
-      'Elija un año para ver su huella nacional. En Todos los años, los píxeles con registros superpuestos conservan el primer año observado a la resolución de detalle. Al alejar el mapa, las manchas pequeñas se generalizan.',
-      'Las superficies nacionales y los datos por AP de 2023–2025 se calcularon sobre los polígonos anuales disueltos, en hectáreas y con proyección equivalente (EPSG:6933). La serie por AP de 2016–2022 procede de la tabla histórica por ecorregión.'
-    ]
+    body: ['Sistema de Información y Monitoreo de Bosques (SIMB). Los datos se calcularon sobre una proyección cónica de Lambert (ESRI:102015).']
   },
   [m3BurnId]: {
     title:'Quemas e incendios 2016–2024',
-    body:['Las capas anuales incluyen quemas e incendios. De 2016 a 2023 cubren Bolivia. En 2024 la fuente corresponde al cruce con las 23 AP nacionales.',
-      'Todos los años muestra cuántos años se registró quema en cada lugar. Fuera del ámbito de 2024, el recuento solo cubre 2016–2023. Al alejar el mapa se muestra el máximo local.',
-      'Las superficies se estiman en la cuadrícula del mapa (zoom 12), ponderando cada píxel por su área en hectáreas. La tabla descargable incluye el porcentaje de cada AP y deja sin cifra las áreas sin cobertura.']
+    body: ['Sistema de Información y Monitoreo de Bosques (SIMB). Los datos se calcularon sobre una proyección cónica de Lambert (ESRI:102015).']
   },
   mineria_ilegal: {
     title: 'Minería ilegal 2018-2025',
-    body: [
-      'Polígonos identificados de minería ilegal en Bolivia.',
-      'La capa conserva todos los registros originales y utiliza nombre_ap para indicar el área protegida intersectada; los registros fuera de áreas protegidas mantienen este campo vacío.',
-      'La superficie reportada corresponde al atributo MINED_HA.'
-    ],
-    note: 'Procesamiento propio mediante unión espacial con las áreas protegidas del proyecto.'
+    body: ['Plataforma Amazon Mining Watch, Earth Genome.'],
+    links: [
+      {label:'CC BY 4.0', url:'https://creativecommons.org/licenses/by/4.0/'},
+      {label:'https://github.com/earthrise-media/mining-detector', url:'https://github.com/earthrise-media/mining-detector'}
+    ]
   },
   sea: {
     title: 'Sistemas ecológicos acuáticos',
