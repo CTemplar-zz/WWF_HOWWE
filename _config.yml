@@ -6,3 +6,24 @@ exclude:
   - assets/tiles/rios_nacional_ap.pmtiles
   - assets/downloads/humedales.zip
   - assets/tiles/humedales.pmtiles
+  - assets/tiles/zonificacion_sernap_unificada.pmtiles
+
+  # Las capas publicadas ya usan estas teselas desde R2.
+  - assets/tiles/sistemas_acuaticos_ap.pmtiles
+  - assets/tiles/sea.pmtiles
+  - assets/tiles/cuencas_n8.pmtiles
+  - assets/tiles/cuencas_n9.pmtiles
+  - assets/tiles/ecoregiones.pmtiles
+  - assets/tiles/kba_bolabril_2024.pmtiles
+
+  # Fuentes de capas que el portal carga como PMTiles.
+  - assets/capas/amenaza_sequia.geojson
+  - assets/capas/sea_arcgis_full.geojson
+  - assets/capas/sea.geojson
+  - assets/capas/Cuencas_nivel_8.geojson
+  - assets/capas/Cuencas_nivel_9.geojson
+  - assets/capas/geo_cuencas_n8.js
+  - assets/capas/geo_cuencas_n9.js
+
+  # FFR se carga con geo_ffr.js; el respaldo de Pages se sirve desde el repositorio.
+  - assets/capas/FFR_Bolivia.geojson

@@ -1530,7 +1530,7 @@ const MODULES = {
       {id:'lagos',name:'Lagos y lagunas 2016',group:'Hidrología',color:'#2374b5',opacity:80,on:false},
       {id:'ramsar',name:'Sitios Ramsar (11 sitios)',group:'Hidrología',color:'#4aa3e3',opacity:90,on:true},
       {id:'cuencas',name:'Cuencas (balance hídrico)',group:'Hidrología',color:'#005ce6',opacity:80,on:false},
-      {id:'cuencas_n8',name:'Sub-cuencas HydroBASINS nivel 8',group:'Hidrología',color:'#1e5694',opacity:85,on:false,pmtiles:'assets/tiles/cuencas_n8.pmtiles',pmlayer:'cuencas_n8',maxDataZoom:12},
+      {id:'cuencas_n8',name:'Sub-cuencas HydroBASINS nivel 8',group:'Hidrología',color:'#1e5694',opacity:85,on:false,pmtiles:`${R2_PMTILES_BASE}/cuencas_n8.pmtiles`,pmlayer:'cuencas_n8',maxDataZoom:12},
       {id:'cuencas_n9',name:'Sub-cuencas HydroBASINS nivel 9',group:'Hidrología',color:'#5b8db8',opacity:85,on:false,pmtiles:'https://pub-06c07fa32cf7477ba6aac2a6bffd46e6.r2.dev/PMTILES/cuencas_n9.pmtiles',pmlayer:'cuencas_n9',maxDataZoom:12},
       {id:'ffr',name:'Ríos FFR (estado conectividad)',group:'Hidrología',color:'#1f6dc7',opacity:90,on:false,gradient:true},
       {id:'ffr_current_csi_ff123',name:'FFR current · categorías CSI_FF123',group:'Conectividad de agua dulce',color:'#1f6dc7',opacity:100,on:false,pmtiles:'assets/tiles/ffr_current_rivord_1_6.pmtiles',pmlayer:'ffr_current_rivord_1_6',maxDataZoom:12,bounds:[-69.59499286483255,-20.393749999999955,-59.98162804034164,-9.64695311384219]},
@@ -2229,7 +2229,9 @@ const DATA_FILES = {
   // humedales: ahora servido como vector tiles (assets/tiles/humedales.pmtiles)
   'ramsar':          'assets/capas/RAMSAR_SITES.geojson',
   'cuencas':         'assets/capas/Cuencas.geojson',
-  'ffr':             'assets/capas/FFR_Bolivia.geojson',
+  'ffr':             location.hostname==='ctemplar-zz.github.io'
+    ? 'https://raw.githubusercontent.com/CTemplar-zz/WWF_HOWWE/refs/heads/main/assets/capas/FFR_Bolivia.geojson'
+    : 'assets/capas/FFR_Bolivia.geojson',
   'lagos':           'assets/capas/Lagos_2016.geojson',
   'mineria_ilegal':  'assets/capas/Mineria_Ilegal_AP_Todos.geojson',
   // amenaza_sequia: ahora servida como vector tiles (assets/tiles/amenaza_sequia.pmtiles)
