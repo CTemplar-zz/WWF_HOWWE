@@ -1697,7 +1697,15 @@ Object.values(MODULES).forEach(mod => {
     }
   });
 });
+const M7_AREA_PROJECTION = 'El cálculo de superficies se realizó con la proyección UTM WGS 84, zona 20 S.';
+const M7_DEFORESTATION_METADATA = ['Fuente: Sistema de Información y Monitoreo de Bosques (SIMB).', M7_AREA_PROJECTION];
+const M7_SPECIFIC_METADATA_IDS = ['tcos', 'm7_limites_aps', m7CoverId, 'departamentos', m7DeforestationId, 'presion_deforestacion', m7BurnsId];
+const ELECTRIC_LINE_METADATA = ['Elaborado por la Autoridad de Fiscalización y Control de Electricidad (AE) con datos actualizados a diciembre de 2012.'];
 const LAYER_METADATA = {
+  nbi_municipal_2024: {
+    title:'Pobreza por NBI municipal 2024',
+    body:['Laboratorio TecnoSocial, en base a datos del INE de 2012 y 2024.']
+  },
   ecoregiones: {
     title:'Ecoregiones de Bolivia',
     body:['“Biodiversidad: La riqueza de Bolivia. Estado de conocimiento y conservación.” Ministerio de Desarrollo Sostenible. Ibisch P.L. & G. Mérida (eds.) (2003). Fundación Amigos de la Naturaleza, 2003.']
@@ -1720,27 +1728,46 @@ const LAYER_METADATA = {
   },
   [m7BurnsId]: {
     title:'Quemas por cobertura 2015–2025',
-    body:[
-      'Fuente: MapBiomas Bolivia.',
-      'MapBiomas Fuego Bolivia, Colección 1, cruzado con la cobertura del mismo año de MapBiomas Bolivia, Colección 4.',
-      'El mapa muestra las quemas observadas y permite filtrar por municipio, área protegida y cobertura. El panel incluye las superficies del Excel de referencia.',
-      'Todos los años muestra la persistencia: el número de años con quema entre 2015 y 2025 para el ámbito y la cobertura seleccionados.',
-      'El ZIP contiene una capa con un registro por año, los polígonos de intersección con atributos para filtrar por área y cobertura, y el TIFF anual de cruces.'
-    ]
+    body:['Fuente: plataforma MapBiomas Fuego Bolivia.', M7_AREA_PROJECTION]
   },
   m7_limites_aps: {
     title:'Límites de áreas protegidas de Charagua',
     body:['Fuente: SERNAP - AIOC Charagua Iyambae.','Perímetros de las seis áreas protegidas de Charagua extraídos de la capa Areas_Protegidas del mapa activo de ArcGIS Pro.']
   },
-  m7_areas_protegidas: {title:'Áreas protegidas de Charagua',body:['Fuente: SERNAP - AIOC Charagua Iyambae.']},
   [m7DeforestationId]: {
     title:'Deforestación de Charagua 2016–2025',
-    body:[
-      'Fuente: SIMB.',
-      'El ámbito inicial reúne el municipio de Charagua y las áreas protegidas de la unión territorial.',
-      'El panel permite consultar el municipio o una AP, el año y la clase de protección. Las zonas núcleo se incluyen en protección estricta. Los solapes y sectores sin zonificación se muestran por separado.',
-      'El ZIP contiene una capa con un polígono multiparte por año y una capa de intersecciones por ámbito y clase. Los ámbitos se superponen entre sí y se consultan individualmente.'
-    ]
+    body:M7_DEFORESTATION_METADATA
+  },
+  presion_deforestacion: {
+    title:'Deforestación',
+    body:M7_DEFORESTATION_METADATA
+  },
+  ine_cuencas_n3: {
+    title:'Cuencas Hidrográficas (Nivel 3)',
+    body:['Elaborado por el Viceministerio de Recursos Hídricos y Riego (VRHR) y el Programa de Desarrollo Agropecuario Sustentable (PROAGRO) en el año 2010 a escala 1:250 000.']
+  },
+  m9_aop_sernap: {title:'AOPs (SERNAP)',body:['SERNAP, 2026.']},
+  m9_construcciones: {
+    title:'Construcciones (Viviendas)',
+    body:['Google Open Buildings.'],
+    citation:{
+      authors:'Sirko, W., Kashubin, S., Ritter, M., Annkah, A., Bouchareb, Y. S. E., Dauphin, Y., Keysers, D., Neumann, M., Cisse, M., & Quinn, J. A. (2021).',
+      title:'Continental-scale building detection from high resolution satellite imagery',
+      publication:'arXiv preprint arXiv:2107.12283.'
+    },
+    links:[{label:'arXiv:2107.12283',url:'https://arxiv.org/abs/2107.12283'}]
+  },
+  m9_vias_caminos: {
+    title:'Vías y Caminos',
+    body:['Extraído a partir de la capa OpenStreetMap Highways - Living Atlas de ArcGIS Online.']
+  },
+  m9_lineas_at: {title:'Líneas de Alta Tensión',body:ELECTRIC_LINE_METADATA},
+  m9_lineas_mt: {title:'Líneas de Media Tensión',body:ELECTRIC_LINE_METADATA},
+  m9_plantas: {title:'Plantas de generación eléctrica',body:['Coop. Rural de Electrificación Ltda. (CRE), 2020.']},
+  m9_represas: {
+    title:'Represas',
+    body:['Viceministerio de Recursos Hídricos y Riego, 2010 - Inventario Nacional de Presas de Bolivia.'],
+    links:[{label:'Catálogo de Geotienda Bolivia',url:'https://geotiendabolivia.com/catalogo-completo/'}]
   },
   departamentos: {
     title: 'Límites departamentales',
@@ -1952,8 +1979,14 @@ const SPECIES_METADATA = {
 function escapeHTML(value){
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-function getLayerMetadata(layer){
+function getLayerMetadata(layer, modId){
   if(!layer) return null;
+  if(modId==='7' && !M7_SPECIFIC_METADATA_IDS.includes(layer.id)){
+    return {title:layer.name,body:['Plan de conservación AIOC Charagua Iyambae.']};
+  }
+  if(modId==='8' && layer.id==='apn' && layer.populationChoropleth){
+    return {title:layer.name,body:['Elaboración propia en base a límites de SERNAP y datos del Censo de Población 2024 - INE.']};
+  }
   if(layer.wms){
     return {
       title: layer.name,
@@ -2008,15 +2041,18 @@ function getLayerMetadata(layer){
     body: ['Metadatos específicos pendientes de confirmar con la fuente original del proyecto.']
   };
 }
-function openMetadata(layer){
-  const meta=getLayerMetadata(layer);
+function openMetadata(layer, modId){
+  const meta=getLayerMetadata(layer, modId);
   const backdrop=document.getElementById('metadataBackdrop');
   document.getElementById('metadataTitle').textContent=meta.title || 'Metadatos';
   document.getElementById('metadataLayerName').textContent=layer?.name || '';
   const paragraphs=(meta.body || []).map(t=>`<p>${escapeHTML(t)}</p>`).join('');
+  const citation=meta.citation
+    ? `<p>${escapeHTML(meta.citation.authors)} <cite>${escapeHTML(meta.citation.title)}</cite>. ${escapeHTML(meta.citation.publication)}</p>`
+    : '';
   const links=(meta.links || []).map(link=>`<p><a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(link.label || link.url)}</a></p>`).join('');
   const note=meta.note ? `<div class="metadata-note">${escapeHTML(meta.note)}</div>` : '';
-  document.getElementById('metadataBody').innerHTML=paragraphs+links+note;
+  document.getElementById('metadataBody').innerHTML=paragraphs+citation+links+note;
   backdrop.classList.add('open');
   backdrop.setAttribute('aria-hidden','false');
 }
@@ -4677,7 +4713,7 @@ function renderLayerList(modId, mod){
     const metadataBtn=row.querySelector('.metadata-layer-btn');
     metadataBtn.addEventListener('click',e=>{
       e.stopPropagation();
-      openMetadata(l);
+      openMetadata(l,modId);
     });
     const downloadBtn=row.querySelector('.download-layer-btn');
     if(downloadBtn) downloadBtn.addEventListener('click',async e=>{
