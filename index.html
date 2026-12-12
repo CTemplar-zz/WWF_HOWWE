@@ -1014,12 +1014,6 @@
       <button class="iconbtn" title="Compartir vista">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
       </button>
-      <button class="iconbtn" title="Descargar">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>
-      </button>
-      <button class="iconbtn" title="Idioma">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-      </button>
       <button class="iconbtn" id="themeToggle" title="Cambiar tema">
         <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></svg>
         <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -1412,30 +1406,30 @@ const MODULES = {
       {id:'densidad_inia',name:'Densidad estimada Inia boliviensis',group:'Objetos de conservación', color:'#BC5539',opacity:90,on:false, gradient:true},
       {id:'inia_bol',  name:'Inia boliviensis (distribución)',group:'Objetos de conservación', color:'#004DA8',opacity:50,on:false, iucn:'EN',sci:'Inia boliviensis'},
       {id:'londra',    name:'Londra',            group:'Objetos de conservación', color:'#c54a2c',opacity:50,on:false, iucn:'EN',sci:'Pteronura brasiliensis'},
-      {id:'solitario', name:'Solitario',         group:'Objetos de conservación', color:'#8c4a2f',opacity:55,on:false, iucn:'EN',sci:'Parachoerus wagneri'},
+      {id:'solitario',downloadSource:'geojson', name:'Solitario',         group:'Objetos de conservación', color:'#8c4a2f',opacity:55,on:false, iucn:'EN',sci:'Parachoerus wagneri'},
       {id:'paraba_fr', name:'Paraba Frente Roja',group:'Objetos de conservación', color:'#c54a2c',opacity:50,on:false, iucn:'EN',sci:'Ara rubrogenys'},
       {id:'jucumari',  name:'Jucumari',          group:'Objetos de conservación', color:'#e8a417',opacity:50,on:false, iucn:'VU',sci:'Tremarctos ornatus'},
       fishRecordLayer('registros_peces_dorado','Dorado',{recordSpecies:['Brachyplatystoma rousseauxii']},'Objetos de conservación'),
       {id:'dorado',    name:'Dorado · crecimiento y reproducción',group:'Objetos de conservación',color:'#00C5FF',opacity:100,on:false,iucn:'VU',sci:'Brachyplatystoma rousseauxii',swatch:'linear-gradient(90deg,#00C5FF 0 50%,#FFAA00 50% 100%)'},
       {id:'paraba_az', name:'Paraba Azul',       group:'Objetos de conservación', color:'#e8a417',opacity:50,on:false, iucn:'VU',sci:'Anodorhynchus hyacinthinus'},
       {id:'fl_andino', name:'Flamenco Andino',   group:'Objetos de conservación', color:'#e8a417',opacity:50,on:false, iucn:'VU',sci:'Phoenicoparrus andinus'},
-      {id:'fl_chileno',name:'Flamenco Chileno',  group:'Objetos de conservación', color:'#d96c83',opacity:50,on:false, iucn:'LC',sci:'Phoenicopterus chilensis'},
+      {id:'fl_chileno',downloadSource:'geojson',name:'Flamenco Chileno',  group:'Objetos de conservación', color:'#d96c83',opacity:50,on:false, iucn:'LC',sci:'Phoenicopterus chilensis'},
       {id:'condor',    name:'Cóndor Andino',     group:'Objetos de conservación', color:'#e8a417',opacity:50,on:false, iucn:'VU',sci:'Vultur gryphus'},
       {id:'borochi',   name:'Borochi',           group:'Objetos de conservación', color:'#7fa860',opacity:50,on:false, iucn:'NT',sci:'Chrysocyon brachyurus'},
       {id:'fl_james',  name:'Flamenco James',    group:'Objetos de conservación', color:'#4aa3e3',opacity:50,on:false, iucn:'NT',sci:'Phoenicoparrus jamesi'},
       {id:'guanaco',   name:'Guanaco',           group:'Objetos de conservación', color:'#4ec97a',opacity:50,on:false, iucn:'LC',sci:'Lama guanicoe'},
       {id:'vicuna',    name:'Vicuña',            group:'Objetos de conservación', color:'#4ec97a',opacity:50,on:false, iucn:'LC',sci:'Vicugna vicugna'},
-      {id:'pot_cinclus',name:'Cinclus schulzii',group:'Objetos de Conservacion Potenciales',color:'#7b3294',opacity:50,on:false,sci:'Cinclus schulzii',potentialSpecies:true},
-      {id:'pot_colossoma',name:'Colossoma macropomum',group:'Objetos de Conservacion Potenciales',color:'#1b9e77',opacity:50,on:false,sci:'Colossoma macropomum',potentialSpecies:true},
-      {id:'pot_rhinella_quechua',name:'Rhinella quechua',group:'Objetos de Conservacion Potenciales',color:'#66a61e',opacity:50,on:false,sci:'Rhinella quechua',potentialSpecies:true},
-      {id:'pot_blastocerus',name:'Blastocerus dichotomus',group:'Objetos de Conservacion Potenciales',color:'#d95f02',opacity:50,on:false,sci:'Blastocerus dichotomus',potentialSpecies:true},
-      {id:'pot_acanthochelys',name:'Acanthochelys macrocephala',group:'Objetos de Conservacion Potenciales',color:'#7570b3',opacity:50,on:false,sci:'Acanthochelys macrocephala',potentialSpecies:true},
-      {id:'pot_fulica',name:'Fulica gigantea',group:'Objetos de Conservacion Potenciales',color:'#e6ab02',opacity:50,on:false,sci:'Fulica gigantea',potentialSpecies:true},
-      {id:'pot_phegornis',name:'Phegornis mitchellii',group:'Objetos de Conservacion Potenciales',color:'#a6761d',opacity:50,on:false,sci:'Phegornis mitchellii',potentialSpecies:true},
-      {id:'pot_telmatobius',name:'Telmatobius spp. · distribuciones',group:'Objetos de Conservacion Potenciales',color:'#1f78b4',opacity:50,on:false,sci:'Telmatobius spp.',potentialSpecies:true,multiSpecies:true},
-      {id:'riq_telmatobius_pot',name:'Telmatobius spp. · riqueza',group:'Objetos de Conservacion Potenciales',color:'#800026',opacity:100,on:false,gradient:true,multiSpecies:true,richnessField:'NUM_ESPEC',gradientPalette:'cream-red',swatch:'linear-gradient(90deg,#fff7bc,#fec44f,#f03b20,#800026)'},
-      {id:'pot_caiman',name:'Caiman latirostris',group:'Objetos de Conservacion Potenciales',color:'#408040',opacity:50,on:false,sci:'Caiman latirostris',potentialSpecies:true},
-      {id:'pot_podocnemis',name:'Podocnemis expansa',group:'Objetos de Conservacion Potenciales',color:'#6b8e23',opacity:50,on:false,sci:'Podocnemis expansa',potentialSpecies:true},
+      {id:'pot_cinclus',downloadSource:'geojson',name:'Cinclus schulzii',group:'Objetos de Conservacion Potenciales',color:'#7b3294',opacity:50,on:false,sci:'Cinclus schulzii',potentialSpecies:true},
+      {id:'pot_colossoma',downloadSource:'geojson',name:'Colossoma macropomum',group:'Objetos de Conservacion Potenciales',color:'#1b9e77',opacity:50,on:false,sci:'Colossoma macropomum',potentialSpecies:true},
+      {id:'pot_rhinella_quechua',downloadSource:'geojson',name:'Rhinella quechua',group:'Objetos de Conservacion Potenciales',color:'#66a61e',opacity:50,on:false,sci:'Rhinella quechua',potentialSpecies:true},
+      {id:'pot_blastocerus',downloadSource:'geojson',name:'Blastocerus dichotomus',group:'Objetos de Conservacion Potenciales',color:'#d95f02',opacity:50,on:false,sci:'Blastocerus dichotomus',potentialSpecies:true},
+      {id:'pot_acanthochelys',downloadSource:'geojson',name:'Acanthochelys macrocephala',group:'Objetos de Conservacion Potenciales',color:'#7570b3',opacity:50,on:false,sci:'Acanthochelys macrocephala',potentialSpecies:true},
+      {id:'pot_fulica',downloadSource:'geojson',name:'Fulica gigantea',group:'Objetos de Conservacion Potenciales',color:'#e6ab02',opacity:50,on:false,sci:'Fulica gigantea',potentialSpecies:true},
+      {id:'pot_phegornis',downloadSource:'geojson',name:'Phegornis mitchellii',group:'Objetos de Conservacion Potenciales',color:'#a6761d',opacity:50,on:false,sci:'Phegornis mitchellii',potentialSpecies:true},
+      {id:'pot_telmatobius',downloadSource:'geojson',name:'Telmatobius spp. · distribuciones',group:'Objetos de Conservacion Potenciales',color:'#1f78b4',opacity:50,on:false,sci:'Telmatobius spp.',potentialSpecies:true,multiSpecies:true},
+      {id:'riq_telmatobius_pot',downloadSource:'geojson',name:'Telmatobius spp. · riqueza',group:'Objetos de Conservacion Potenciales',color:'#800026',opacity:100,on:false,gradient:true,multiSpecies:true,richnessField:'NUM_ESPEC',gradientPalette:'cream-red',swatch:'linear-gradient(90deg,#fff7bc,#fec44f,#f03b20,#800026)'},
+      {id:'pot_caiman',downloadSource:'geojson',name:'Caiman latirostris',group:'Objetos de Conservacion Potenciales',color:'#408040',opacity:50,on:false,sci:'Caiman latirostris',potentialSpecies:true},
+      {id:'pot_podocnemis',downloadSource:'geojson',name:'Podocnemis expansa',group:'Objetos de Conservacion Potenciales',color:'#6b8e23',opacity:50,on:false,sci:'Podocnemis expansa',potentialSpecies:true},
       fishRecordLayer('registros_peces_brycon','Sábalo',{recordSpecies:['Brycon amazonicus']},'Propuesta de objetos de conservación'),
       {id:'brycon',        name:'Sábalo',                group:'Propuesta de objetos de conservación', color:'#5fa3b5',opacity:50,on:false, iucn:'LC',sci:'Brycon amazonicus'},
       fishRecordLayer('registros_peces_colossoma','Pacú',{recordSpecies:['Colossoma macropomum']},'Propuesta de objetos de conservación'),
@@ -1533,9 +1527,9 @@ const MODULES = {
       {id:'cuencas_n8',name:'Sub-cuencas HydroBASINS nivel 8',group:'Hidrología',color:'#1e5694',opacity:85,on:false,pmtiles:`${R2_PMTILES_BASE}/cuencas_n8.pmtiles`,pmlayer:'cuencas_n8',maxDataZoom:12},
       {id:'cuencas_n9',name:'Sub-cuencas HydroBASINS nivel 9',group:'Hidrología',color:'#5b8db8',opacity:85,on:false,pmtiles:'https://pub-06c07fa32cf7477ba6aac2a6bffd46e6.r2.dev/PMTILES/cuencas_n9.pmtiles',pmlayer:'cuencas_n9',maxDataZoom:12},
       {id:'ffr',name:'Ríos FFR (estado conectividad)',group:'Hidrología',color:'#1f6dc7',opacity:90,on:false,gradient:true},
-      {id:'ffr_current_csi_ff123',name:'FFR current · categorías CSI_FF123',group:'Conectividad de agua dulce',color:'#1f6dc7',opacity:100,on:false,pmtiles:'assets/tiles/ffr_current_rivord_1_6.pmtiles',pmlayer:'ffr_current_rivord_1_6',maxDataZoom:12,bounds:[-69.59499286483255,-20.393749999999955,-59.98162804034164,-9.64695311384219]},
-      {id:'ffr_current_csi',name:'FFR current · índice CSI',group:'Conectividad de agua dulce',color:'#ffd43b',opacity:100,on:false,gradient:true,swatch:'linear-gradient(90deg,#d7191c 0%,#ffe066 50%,#2c7bb6 100%)',pmtiles:'assets/tiles/ffr_current_rivord_1_6.pmtiles',pmlayer:'ffr_current_rivord_1_6',maxDataZoom:12,bounds:[-69.59499286483255,-20.393749999999955,-59.98162804034164,-9.64695311384219]},
-      {id:'especies_ff123',name:'Especies',group:'Conectividad de agua dulce',color:'#1f6dc7',opacity:100,on:false,pmtiles:'assets/tiles/especies.pmtiles',pmlayer:'especies',maxDataZoom:12,bounds:[-69.59499286483255,-20.022916666999947,-60.37291666699997,-9.64695311384219]},
+      {id:'ffr_current_csi_ff123',downloadSource:'pmtiles',name:'FFR current · categorías CSI_FF123',group:'Conectividad de agua dulce',color:'#1f6dc7',opacity:100,on:false,pmtiles:'assets/tiles/ffr_current_rivord_1_6.pmtiles',pmlayer:'ffr_current_rivord_1_6',maxDataZoom:12,bounds:[-69.59499286483255,-20.393749999999955,-59.98162804034164,-9.64695311384219]},
+      {id:'ffr_current_csi',downloadSource:'pmtiles',name:'FFR current · índice CSI',group:'Conectividad de agua dulce',color:'#ffd43b',opacity:100,on:false,gradient:true,swatch:'linear-gradient(90deg,#d7191c 0%,#ffe066 50%,#2c7bb6 100%)',pmtiles:'assets/tiles/ffr_current_rivord_1_6.pmtiles',pmlayer:'ffr_current_rivord_1_6',maxDataZoom:12,bounds:[-69.59499286483255,-20.393749999999955,-59.98162804034164,-9.64695311384219]},
+      {id:'especies_ff123',downloadSource:'pmtiles',name:'Especies',group:'Conectividad de agua dulce',color:'#1f6dc7',opacity:100,on:false,pmtiles:'assets/tiles/especies.pmtiles',pmlayer:'especies',maxDataZoom:12,bounds:[-69.59499286483255,-20.022916666999947,-60.37291666699997,-9.64695311384219]},
     ],
     legend:{title:'Ecosistemas acuáticos',ind:'M4',items:[
       {c:'#1F6B3A',l:'Bofedales',v:'20.095 polígonos'},
@@ -1608,7 +1602,7 @@ const MODULES = {
       {id:'presion_ganaderia_pastura',name:'Ganadería',group:'Presiones Antropicas',color:'#ffaa00',opacity:100,on:false,geojsonUrl:'assets/capas/presion_ganaderia_pastura.geojson',downloadUrl:'assets/downloads/presion_ganaderia_pastura.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_contaminacion_agua',name:'Contaminación y extracción de agua',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_contaminacion_agua.geojson',downloadUrl:'assets/downloads/presion_contaminacion_agua.zip',downloadLabel:'Descargar shapefile ZIP'},
       {id:'presion_pesca',name:'Pesca',group:'Presiones Antropicas',color:'#c500ff',opacity:100,on:false,geojsonUrl:'assets/capas/presion_pesca.geojson',downloadUrl:'assets/downloads/presion_pesca.zip',downloadLabel:'Descargar shapefile ZIP'},
-      {id:'presion_deforestacion',name:'Deforestación',group:'Presiones Antropicas',color:'#6f8b2d',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_deforestacion.pmtiles',maxDataZoom:12},
+      {id:'presion_deforestacion',downloadSource:'pmtiles',name:'Deforestación',group:'Presiones Antropicas',color:'#6f8b2d',opacity:100,on:false,rasterPmtiles:'assets/tiles/presion_deforestacion.pmtiles',maxDataZoom:12},
       {id:'m7_areas_protegidas',name:'Áreas Protegidas',color:'#2c8a4d',opacity:55,on:false,geojsonUrl:'assets/capas/m7_limites_aps.geojson?v=20261210',noDownload:true},
       {id:'departamentos',name:'Departamentos de Bolivia',color:'#000000',opacity:100,on:true},
     ],
@@ -1633,8 +1627,8 @@ const MODULES = {
       {id:'limites_municipales',name:'Límites municipales',group:'Marco espacial',color:'#000000',opacity:100,on:false,pmtiles:'assets/tiles/limites_municipales_sunit_2024.pmtiles',pmlayer:'limites_municipales',maxDataZoom:12,bounds:[-69.644825384,-22.906568082,-57.454432814,-9.669631135],downloadUrl:'assets/downloads/limites_municipales_sunit_2024.zip',downloadLabel:'Descargar shapefile municipal (ZIP)'},
       {id:'apn',name:'Áreas Protegidas · población 2024',group:'Marco espacial',color:'linear-gradient(90deg,#fff2b2,#f2a45d,#c62828)',opacity:100,on:true,populationChoropleth:true},
       {id:'ine_cuencas_n3',name:'Cuencas Hidrográficas (Nivel 3)',group:'Marco espacial',color:'#8fc4e8',opacity:60,on:true,geojsonUrl:'assets/capas/cuencas_nivel3_ine.geojson',noDownload:true},
-      {id:'ine_comunidades_m8',name:'Comunidades y centros urbanos INE',group:'Censo 2024',color:'#5b6fb3',opacity:95,on:true,geojsonUrl:'assets/capas/ine_comunidades_m8.geojson'},
-      {id:'ine_manzanas_m8',name:'Manzanas censales INE',group:'Censo 2024',color:'#e08a24',opacity:70,on:false,geojsonUrl:'assets/capas/ine_manzanas_m8.geojson'},
+      {id:'ine_comunidades_m8',downloadSource:'geojson',name:'Comunidades y centros urbanos INE',group:'Censo 2024',color:'#5b6fb3',opacity:95,on:true,geojsonUrl:'assets/capas/ine_comunidades_m8.geojson'},
+      {id:'ine_manzanas_m8',downloadSource:'geojson',name:'Manzanas censales INE',group:'Censo 2024',color:'#e08a24',opacity:70,on:false,geojsonUrl:'assets/capas/ine_manzanas_m8.geojson'},
     ],
     legend:{title:'Unidades censales INE',ind:'M8',items:[
       {c:'#5b6fb3',l:'Comunidad rural',v:'Punto'},
@@ -4583,6 +4577,22 @@ function layerGroupKey(modId, group){
   return `${modId}:${group || '__ungrouped__'}`;
 }
 
+function getLayerDownload(layer){
+  if(layer.wms || layer.noDownload) return null;
+  const {id, downloadSource} = layer;
+  const sources = {
+    geojson: layer.geojsonUrl || DATA_FILES[id],
+    pmtiles: layer.pmtiles || layer.rasterPmtiles,
+  };
+  const labels = {
+    geojson: 'Descargar GeoJSON',
+    pmtiles: 'Descargar archivo PMTiles',
+  };
+  const url = layer.recordLayer ? '#' : layer.downloadUrl ||
+    (downloadSource ? sources[downloadSource] : `assets/downloads/${id}.zip`);
+  return url ? {url, title: layer.downloadLabel || labels[downloadSource] || 'Descargar shapefile ZIP'} : null;
+}
+
 function renderLayerList(modId, mod){
   const ll=document.getElementById('layerList');
   ll.innerHTML=''; activeLayers.clear();
@@ -4630,11 +4640,9 @@ function renderLayerList(modId, mod){
       : l.gradient
       ? 'background:linear-gradient(90deg,#e8f4ff 0%,#7fb5e0 50%,#0d4577 100%)'
       : `background:${l.color}`;
-    const showDownload = !l.wms && !l.noDownload;
-    const downloadUrl = l.recordLayer?'#':l.downloadUrl || `assets/downloads/${l.id}.zip`;
-    const downloadTitle = l.downloadLabel || 'Descargar shapefile ZIP';
-    const downloadButton = showDownload ? `
-        <a class="download-layer-btn" href="${downloadUrl}" download title="${downloadTitle}">
+    const download = getLayerDownload(l);
+    const downloadButton = download ? `
+        <a class="download-layer-btn" href="${escapeHTML(download.url)}" download title="${escapeHTML(download.title)}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M5 20h14"/></svg>
         </a>` : '';
     const yearControl=l.id===m3BurnId?{filter:m3BurnFilter,years:window.M3_FIRE.years,all:true}:l.id===m3DeforestationId
