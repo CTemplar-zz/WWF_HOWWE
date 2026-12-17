@@ -51,7 +51,7 @@
 <script src="assets/capas/geo_lagos.js"></script>
 <!-- geo_cuencas_n8.js y geo_cuencas_n9.js removidos: migrados a PMTiles en assets/tiles/ -->
 <script src="assets/capas/geo_intersection.js"></script>
-<script src="assets/capas/geo_m4_intersection.js"></script>
+<script src="assets/capas/geo_m4_intersection.js?v=20261217-lambert-bo"></script>
 <script src="assets/capas/geo_ap_metrics_m2.js"></script>
 <script src="assets/capas/geo_deforestation_m3_annual.js"></script>
 <script src="assets/capas/charagua_zoning_config.js"></script>
@@ -734,6 +734,12 @@
   .breakdown-table .sp-name { color: var(--text); }
   .breakdown-table .sp-name.italic { font-style: italic; }
   .breakdown-table .empty { text-align: center; color: var(--text-dim); padding: 14px 6px; font-size: 11px; }
+  .kpi .val.m4-area { font-size: clamp(11px, calc(var(--right-panel-width) * .039), 16px); white-space: nowrap; }
+  .m4-projection { display: block; margin-top: 3px; color: var(--text-dim); font-size: 10px; font-weight: 400; }
+  #breakdownCard:has(.m4-projection) #breakdownWrap { max-height: none !important; }
+  #breakdownCard:has(.m4-projection) td { padding-inline: 3px; }
+  .donut-card:has(.m4-scope) h4 { flex-wrap: wrap; gap: 4px 8px; }
+  .donut-card:has(.m4-scope) .donut { width: 90px; height: 90px; }
   .m4-metric-list { display: flex; flex-direction: column; gap: 3px; }
   .m4-metric-row {
     display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px;
@@ -4926,7 +4932,7 @@ function getM2APSummary(){
   return {ha,count};
 }
 
-function drawDonutFromItems(items, apSurfaceHa){
+function drawDonutFromItems(items, apSurfaceHa, composition=false){
   const svg=document.getElementById('donut'); if(!svg) return;
   svg.innerHTML='';
   const ns='http://www.w3.org/2000/svg';
@@ -4937,7 +4943,7 @@ function drawDonutFromItems(items, apSurfaceHa){
   if(total>0 && apSurfaceHa>0){
     let cum=0;
     items.forEach(it=>{
-      const pct=(it.ha/apSurfaceHa)*100;
+      const pct=(it.ha/(composition?total:apSurfaceHa))*100;
       const visiblePct=Math.max(0,Math.min(pct,100-cum));
       if(visiblePct>0){
         svg.appendChild(mk('circle',{cx,cy,r,fill:'none',stroke:it.color,'stroke-width':6,'stroke-dasharray':`${visiblePct} ${100-visiblePct}`,'stroke-dashoffset':25-cum}));
@@ -4948,7 +4954,7 @@ function drawDonutFromItems(items, apSurfaceHa){
   svg.appendChild(mk('circle',{cx,cy,r:9,fill:'var(--bg-soft)'}));
   const lbl=mk('text',{x:cx,y:cy+0.6,'text-anchor':'middle','dominant-baseline':'middle',fill:'var(--text)','font-size':3.2,'font-family':'JetBrains Mono','font-weight':600});
   const totalPct=apSurfaceHa>0?(total/apSurfaceHa)*100:0;
-  lbl.textContent=`${totalPct.toFixed(1)}%`; svg.appendChild(lbl);
+  lbl.textContent=`${composition?totalPct.toFixed(1).replace('.',','):totalPct.toFixed(1)}%`; svg.appendChild(lbl);
   const sub=mk('text',{x:cx,y:cy+4.5,'text-anchor':'middle',fill:'var(--text-dim)','font-size':2});
   sub.textContent='de las APs'; svg.appendChild(sub);
 }
@@ -5071,79 +5077,107 @@ const M4_COLORS={
   'Aguas negras':'#184E77','Inundación estacional':'#76C893','Inundación frecuente':'#40916C'
 };
 
-function getM4ScopedRows(){
-  const rows=(window['M4_INTERSECTION']&&window['M4_INTERSECTION'].details)||[];
-  return selectedAPs.size===0 ? rows : rows.filter(r=>selectedAPs.has(r.ap));
+function m4AreaKey(name){
+  const key=normalizeAPKey(name);
+  if(key==='serrania del aguarague') return 'aguarague';
+  if(key==='isiboro secure tipnis') return 'isiboro secure';
+  return key;
 }
 
-function m4Sum(rows,group,clase=null){
-  return rows.reduce((sum,r)=>sum+(r.grupo===group && (clase===null||r.clase===clase) ? (+r.valor||0) : 0),0);
-}
-
-function m4ScopeArea(rows){
+function getM4Scope(){
+  const data=window.M4_INTERSECTION;
+  const selected=new Set([...selectedAPs].map(m4AreaKey));
   const areas=new Map();
-  rows.forEach(r=>areas.set(r.ap,+r.ap_area_ha||0));
-  return [...areas.values()].reduce((a,b)=>a+b,0);
+  const totals=new Map();
+  for(const row of data?.details||[]){
+    const key=m4AreaKey(row.ap);
+    if(selected.size && !selected.has(key)) continue;
+    areas.set(key,row.ap_area_ha);
+    totals.set(row.clase,(totals.get(row.clase)||0)+row.valor);
+  }
+  // En esta capa solo hay cruces de dos AP. Cada par activo se descuenta una vez.
+  let area=[...areas.values()].reduce((a,b)=>a+b,0);
+  for(const overlap of data?.overlaps||[]){
+    if(!overlap.aps.every(name=>areas.has(m4AreaKey(name)))) continue;
+    area-=overlap.area_ha;
+    for(const [name,value] of Object.entries(overlap.values)){
+      totals.set(name,totals.get(name)-value);
+    }
+  }
+  return {area,count:areas.size,value:name=>Math.max(0,totals.get(name)||0)};
+}
+
+function m4Percent(value,total,decimals=2){
+  const pct=total>0?100*value/total:0;
+  if(pct>0 && pct<0.5*10**(-decimals)) return decimals===2?'&lt;0,01':'&lt;0,1';
+  return pct.toFixed(decimals).replace('.',',');
+}
+
+function m4Hectares(ha){
+  if(ha>0 && ha<0.005) return '<0,01';
+  return ha.toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 
 function formatKm(km){
   return `${(+km||0).toLocaleString('es-BO',{minimumFractionDigits:2,maximumFractionDigits:2})} km`;
 }
 
-function renderM4Breakdown(rows,apArea){
+function renderM4Breakdown({value,area:apArea}){
   const tbody=document.getElementById('breakdownTbody'); if(!tbody) return;
   const head=document.querySelector('#breakdownWrap thead tr');
   if(head) head.innerHTML=`<th style="text-align:left">Clase</th><th style="text-align:right">Valor</th><th style="text-align:right">% AP</th>`;
-  const surface=[
-    ['Bofedales','Bofedales','Bofedales'],
-    ['Lagos y lagunas','Lagos y lagunas','Lagos y lagunas'],
-    ['Sitios Ramsar','Sitios Ramsar','Sitios Ramsar (total)'],
-  ];
-  const aquatic=(window['M4_INTERSECTION']?.criteria?.aquatic_classes||[]).map(c=>[c,'Sistemas acuáticos',c]);
-  const areaItems=[...surface,...aquatic].map(([label,group,clase])=>({label,unit:'ha',value:m4Sum(rows,group,clase),color:M4_COLORS[label]||'#4AA3E3'}));
-  const riverItems=['Río principal','Río secundario'].map(label=>({label,unit:'km',value:m4Sum(rows,'Ríos',label),color:M4_COLORS[label]}));
+  const classes=['Bofedales','Lagos y lagunas','Sitios Ramsar',...(window.M4_INTERSECTION?.criteria?.aquatic_classes||[])];
+  const areaItems=classes.map(label=>({label,unit:'ha',value:value(label==='Sitios Ramsar'?'Sitios Ramsar (total)':label),color:M4_COLORS[label]}));
+  const riverItems=['Río principal','Río secundario'].map(label=>({label,unit:'km',value:value(label),color:M4_COLORS[label]}));
   tbody.innerHTML=[...areaItems,...riverItems].map(it=>{
-    const pct=it.unit==='ha'&&apArea>0 ? `${(it.value/apArea*100).toFixed(2)}%` : '—';
-    const value=it.unit==='ha' ? formatHaCell(it.value) : formatKm(it.value);
-    return `<tr><td><span class="dot" style="background:${it.color}"></span><span class="sp-name">${it.label}</span></td><td class="num" style="text-align:right">${value}</td><td class="num" style="text-align:right;color:var(--text);font-weight:600">${pct}</td></tr>`;
+    const pct=it.unit==='ha'&&apArea>0 ? `${m4Percent(it.value,apArea)}%` : '—';
+    const value=it.unit==='ha' ? m4Hectares(it.value)+' ha' : formatKm(it.value);
+    return `<tr><td><span class="dot" style="background:${it.color}"></span><span class="sp-name">${it.label}</span></td><td class="num" style="text-align:right;white-space:nowrap">${value}</td><td class="num" style="text-align:right;color:var(--text);font-weight:600">${pct}</td></tr>`;
   }).join('');
 }
 
 function renderM4Stats(){
-  const rows=getM4ScopedRows();
+  const metrics=getM4Scope();
   const grid=document.querySelector('.kpi-grid'); if(!grid) return;
-  const apArea=m4ScopeArea(rows);
-  const bof=m4Sum(rows,'Bofedales','Bofedales');
-  const lakes=m4Sum(rows,'Lagos y lagunas','Lagos y lagunas');
-  const ramsar=m4Sum(rows,'Sitios Ramsar','Sitios Ramsar (total)');
-  const principal=m4Sum(rows,'Ríos','Río principal');
-  const secondary=m4Sum(rows,'Ríos','Río secundario');
-  const pct=v=>apArea>0?(v/apArea*100).toFixed(2):'0.00';
-  const availableAPCount=new Set(rows.map(row=>row.ap)).size;
+  const {area:apArea,value,count:availableAPCount}=metrics;
+  const bof=value('Bofedales');
+  const lakes=value('Lagos y lagunas');
+  const ramsar=value('Sitios Ramsar (total)');
+  const principal=value('Río principal');
+  const secondary=value('Río secundario');
+  const pct=v=>m4Percent(v,apArea);
   const scope=selectedAPs.size===0 ? `${availableAPCount} áreas protegidas` : `${selectedAPs.size} AP${selectedAPs.size===1?'':'s'} seleccionada${selectedAPs.size===1?'':'s'}`;
   const clear=selectedAPs.size>0?` · <a href="#" id="clearM4Sel" style="color:var(--accent)">limpiar</a>`:'';
-  grid.innerHTML=`
-    <div class="kpi"><div class="lbl">Superficie de APs</div><div class="val">${formatHa(apArea)}<span class="unit">${haUnitLabel(apArea)}</span></div><div class="trend">${scope}${clear}</div></div>
-    <div class="kpi"><div class="lbl">Bofedales</div><div class="val">${formatHa(bof)}<span class="unit">${haUnitLabel(bof)}</span></div><div class="trend">${pct(bof)}% de las APs</div></div>
-    <div class="kpi"><div class="lbl">Lagos y lagunas</div><div class="val">${formatHa(lakes)}<span class="unit">${haUnitLabel(lakes)}</span></div><div class="trend">${pct(lakes)}% de las APs</div></div>
-    <div class="kpi"><div class="lbl">Sitios Ramsar</div><div class="val">${formatHa(ramsar)}<span class="unit">${haUnitLabel(ramsar)}</span></div><div class="trend">${pct(ramsar)}% de las APs</div></div>`;
+  const card=(label,ha,detail)=>`
+    <div class="kpi">
+      <div class="lbl">${label}</div>
+      <div class="val m4-area">${m4Hectares(ha)}<span class="unit">ha</span></div>
+      <div class="trend">${detail}</div>
+    </div>`;
+  grid.innerHTML=[
+    card('Superficie de APs',apArea,scope+clear),
+    card('Bofedales',bof,`${pct(bof)}% de las APs`),
+    card('Lagos y lagunas',lakes,`${pct(lakes)}% de las APs`),
+    card('Sitios Ramsar',ramsar,`${pct(ramsar)}% de las APs`)
+  ].join('');
   const clr=document.getElementById('clearM4Sel');
-  if(clr) clr.addEventListener('click',e=>{e.preventDefault();selectedAPs.clear();currentAP=null;updateAPMapFilter();renderAPList();renderM4Stats();});
+  if(clr) clr.addEventListener('click',e=>{e.preventDefault();currentAP=null;window.clearProtectedAreaFilter();});
 
   const aquaticClasses=window['M4_INTERSECTION']?.criteria?.aquatic_classes||[];
-  const aquaticItems=aquaticClasses.map(c=>({label:c,color:M4_COLORS[c],ha:m4Sum(rows,'Sistemas acuáticos',c)})).filter(x=>x.ha>0);
+  const aquaticItems=aquaticClasses.map(c=>({label:c,color:M4_COLORS[c],ha:value(c)})).filter(x=>x.ha>0);
   const h4=document.querySelector('.donut-card h4');
-  if(h4) h4.innerHTML=`Clases de sistemas acuáticos <span class="mono" style="color:var(--text-dim);font-size:10px">${scope}</span>`;
-  drawDonutFromItems(aquaticItems);
+  if(h4) h4.innerHTML=`Clases de sistemas acuáticos <span class="mono m4-scope" style="color:var(--text-dim);font-size:10px">${scope}</span>`;
+  const total=aquaticItems.reduce((s,i)=>s+i.ha,0);
+  drawDonutFromItems(aquaticItems,apArea,true);
   const legend=document.getElementById('donutLegend');
   if(legend){
-    const total=aquaticItems.reduce((s,i)=>s+i.ha,0);
+    legend.title="Porcentaje sobre la suma de las seis clases acuáticas";
     legend.style.maxHeight='150px';legend.style.overflowY='auto';
-    legend.innerHTML=aquaticItems.length?aquaticItems.map(it=>`<div class="row"><span class="dot" style="background:${it.color}"></span><span style="flex:1">${it.label}</span><span class="pct mono">${total?((it.ha/total)*100).toFixed(1):'0.0'}%</span></div>`).join(''):`<div style="font-size:11px;color:var(--text-dim);padding:8px">Sin sistemas acuáticos en la selección.</div>`;
+    legend.innerHTML=aquaticItems.length?aquaticItems.map(it=>`<div class="row"><span class="dot" style="background:${it.color}"></span><span style="flex:1">${it.label}</span><span class="pct mono">${m4Percent(it.ha,total,1)}%</span></div>`).join(''):`<div style="font-size:11px;color:var(--text-dim);padding:8px">Sin sistemas acuáticos en la selección.</div>`;
   }
   const tableTitle=document.getElementById('breakdownTitle');
-  if(tableTitle) tableTitle.innerHTML=`Superposición por clase <span class="mono" style="color:var(--text-dim);font-size:10px">datos ArcGIS actualizados</span>`;
-  renderM4Breakdown(rows,apArea);
+  if(tableTitle) tableTitle.innerHTML=`Superposición por clase <span class="mono m4-projection">Lambert Bolivia · WGS 84</span>`;
+  renderM4Breakdown(metrics);
   document.getElementById('rightTitle').textContent=selectedAPs.size===1?[...selectedAPs][0]:'Ecosistemas y agua';
   document.getElementById('rightSub').textContent=`${scope} · ${formatKm(principal)} principales · ${formatKm(secondary)} secundarios`;
 }
